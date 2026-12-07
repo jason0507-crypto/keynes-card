@@ -104,9 +104,13 @@ window.NEARBY_DATA = {
   ],
   // 手動選擇位置（沒有 GPS 或拒絕定位時）：只列公開知名地標
   landmarks: [
-    { id: 'lm-taipei', name: '台北車站', lat: 25.0478, lng: 121.5170 },
-    { id: 'lm-101', name: '台北101', lat: 25.0340, lng: 121.5645 },
+    // 定位失敗／逾時時的「選地標」清單（第一個為預設）；座標為公開地標的近似位置
+    { id: 'lm-taipei', name: '台北車站（高鐵台北站）', lat: 25.0478, lng: 121.5170 },
+    { id: 'lm-101', name: '信義區（台北101）', lat: 25.0340, lng: 121.5645 },
+    { id: 'lm-tsa', name: '松山機場', lat: 25.0697, lng: 121.5525 },
     { id: 'lm-tpe', name: '桃園國際機場', lat: 25.0797, lng: 121.2342 },
+    { id: 'lm-taoyuan-hsr', name: '高鐵桃園站', lat: 25.0129, lng: 121.2150 },
+    { id: 'lm-hsinchu-hsr', name: '高鐵新竹站', lat: 24.8081, lng: 121.0402 },
     { id: 'lm-taichung-hsr', name: '高鐵台中站', lat: 24.1121, lng: 120.6157 },
     { id: 'lm-zuoying', name: '高鐵左營站', lat: 22.6873, lng: 120.3076 }
   ]

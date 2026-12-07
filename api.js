@@ -18,8 +18,9 @@
   var PERKS = window.PERK_DATA || { programs: [] }, NEAR = window.NEARBY_DATA || { items: [], landmarks: [] };
 
   var LS = { plan: 'keynes.plan.v1', points: 'keynes.points.v1', reports: 'keynes.reports.v1', owned: 'keynes.owned.v1' };
-  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
-  function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 無痕模式等情況忽略 */ } }
+  // 經 store.js：localStorage 不可用（沙盒、file://、無痕）時退回記憶體，方案／次數流程照常運作
+  function load(k, d) { return window.KeynesStore.get(k, d); }
+  function store(k, v) { window.KeynesStore.set(k, v); }
   function now() { return new Date(); }
   function ok(v) { return Promise.resolve(v); }
 
@@ -141,9 +142,8 @@
       store(LS.plan, p);
       return ok({ plan: p, paid: L.isPaid(p, now()), remaining: L.remaining(p, now()), cfg: L.PLAN_CFG });
     },
+    // 只有一種方案：會員月費 NT$100／月、每月 50 次（logic.js PLAN_CFG）。加購／不限次數已拿掉，之後再議。
     setTier: function (tier) { store(LS.plan, L.setTier(load(LS.plan, null), now(), tier)); return LocalBackend.getPlan(); },
-    buyAddon: function () { store(LS.plan, L.addPack(load(LS.plan, null), now())); return LocalBackend.getPlan(); },
-    upgradeUnlimited: function () { var p = L.setTier(load(LS.plan, null), now(), 'paid'); store(LS.plan, L.setUnlimited(p, now(), true)); return LocalBackend.getPlan(); },
 
     /* ---- 點數（本地模擬；正式版必須由後端驗證後入點） ---- */
     getPoints: function () {
@@ -197,9 +197,7 @@
       nearby: function (o) { return post('/v1/nearby', o); },               // 後端扣次數＋頻率限制
       landmarks: function () { return get('/v1/landmarks'); },
       getPlan: function () { return get('/v1/plan'); },
-      setTier: function () { return Promise.reject(new Error('正式版由金流回呼變更方案')); },
-      buyAddon: function () { return post('/v1/plan/addon'); },              // 導向金流
-      upgradeUnlimited: function () { return post('/v1/plan/unlimited'); },  // 導向金流
+      setTier: function () { return Promise.reject(new Error('正式版由金流回呼變更方案')); },   // 月費 NT$100 訂閱由金流回呼開通
       getPoints: function () { return get('/v1/points'); },
       earnPoints: function () { return Promise.reject(new Error('正式版由後端驗證任務後入點')); },
       redeemPoints: function (days) { return post('/v1/points/redeem', { days: days }); },

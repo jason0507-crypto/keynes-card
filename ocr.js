@@ -28,8 +28,8 @@
   var listeners = [], jobCb = null;
   var prog = { stage: 'idle', pct: 0, text: '', loaded: 0, total: 0, fromCache: false };
 
-  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 沙盒環境可能不能用 */ } }
+  function lsGet(k) { return window.KeynesStore ? window.KeynesStore.getRaw(k) : null; }
+  function lsSet(k, v) { if (window.KeynesStore) window.KeynesStore.setRaw(k, v); }
   function emit(p) {
     for (var k in p) prog[k] = p[k];
     listeners.forEach(function (f) { try { f(prog); } catch (e) { /* ignore */ } });
@@ -51,6 +51,8 @@
       var done = false;
       function fin(reason) { if (done) return; done = true; unsupported = reason; resolve(reason); }
       if (!window.Worker || !window.WebAssembly || !window.fetch || !window.Blob || !window.URL) return fin('no-worker');
+      // opaque origin（Artifact／沙盒 iframe、Chrome 以 file:// 開檔）：worker 與語言檔的 fetch 一定被 CORS 擋 → 不用試
+      if (window.origin === 'null') return fin('sandbox');
       var t = setTimeout(function () { fin(null); }, PROBE_MS);   // 只是慢，不算不支援
       var okFetch = fetch(BASE + 'ocr-probe.json', { cache: 'no-store' }).then(function (r) {
         if (!r.ok) throw err('blocked', 'HTTP ' + r.status);

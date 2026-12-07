@@ -20,7 +20,7 @@
   var PARK = { city: ['parking', 'city', '市區停車'], airport: ['airport', 'parking', '機場停車'], mall: ['parking', 'mall', '百貨商場'] };
   var ui = { tab: 'overview', ptype: 'city', q: '', bank: '', cq: '', otype: '' };
 
-  function owned() { try { return (JSON.parse(localStorage.getItem(LS_OWNED)) || []).filter(function (i) { return CARD[i]; }); } catch (e) { return []; } }
+  function owned() { var o = window.KeynesStore.get(LS_OWNED, []); return (Array.isArray(o) ? o : []).filter(function (i) { return CARD[i]; }); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
   function live(o) { return (!o.end || o.end >= TODAY); }
   function period(o) { return o.start || o.end ? (o.start || '').replace(/-/g, '/') + '～' + (o.end || '').replace(/-/g, '/') : ''; }

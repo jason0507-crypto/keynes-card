@@ -75,12 +75,10 @@
   /* ---------------------------------------------------------
      3. 月費方案（目前以 localStorage 模擬；金流與後端之後再接）
      --------------------------------------------------------- */
+  // 2026-12-07 簡化：只剩一種會員月費。「加購次數」「不限次數」已拿掉（之後若要再加，另行設計）
   var PLAN_CFG = {
-    monthlyPrice: 59,       // NT$／月
-    monthlyQuota: 50,       // 每月「附近優惠」查詢次數
-    addonCount: 50,         // 加購次數
-    addonPrice: 19,         // 加購 50 次 NT$
-    unlimitedPrice: 99      // 升級不限次數 NT$／月
+    monthlyPrice: 100,      // NT$／月
+    monthlyQuota: 50        // 每月「附近優惠」查詢次數；用完顯示「本月次數已用完，下個月 1 日重置」
   };
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -91,16 +89,17 @@
     return dayKey(d);
   }
 
-  // plan 狀態：{ tier: 'free'|'paid', unlimited, paidUntil: 'YYYY-MM-DD'|null, month: 'YYYY-MM', used, extra }
+  // plan 狀態：{ tier: 'free'|'paid', paidUntil: 'YYYY-MM-DD'|null, month: 'YYYY-MM', used }
   //   tier = 'paid'：模擬訂閱（試用按鈕）；paidUntil：點數兌換的付費天數（含當天）
-  //   used：本月已用次數；extra：本月加購的額外次數；跨月自動重置 used 與 extra
-  function defaultPlan(now) { return { tier: 'free', unlimited: false, paidUntil: null, month: monthKey(now), used: 0, extra: 0 }; }
+  //   used：本月已用次數；跨月自動重置
+  //   （舊版存的 unlimited／extra 欄位會在 normalizePlan 時丟掉）
+  function defaultPlan(now) { return { tier: 'free', paidUntil: null, month: monthKey(now), used: 0 }; }
   function normalizePlan(p, now) {
     var d = defaultPlan(now), o = {};
     p = p && typeof p === 'object' ? p : {};
     Object.keys(d).forEach(function (k) { o[k] = p[k] == null ? d[k] : p[k]; });
-    o.used = Math.max(0, +o.used || 0); o.extra = Math.max(0, +o.extra || 0);
-    if (o.month !== monthKey(now)) { o.month = monthKey(now); o.used = 0; o.extra = 0; }   // 每月重置
+    o.used = Math.max(0, +o.used || 0);
+    if (o.month !== monthKey(now)) { o.month = monthKey(now); o.used = 0; }   // 每月 1 日重置
     if (o.paidUntil && o.paidUntil < dayKey(now)) o.paidUntil = null;                       // 點數天數已過期
     return o;
   }
@@ -111,8 +110,7 @@
   function remaining(p, now) {
     p = normalizePlan(p, now);
     if (!isPaid(p, now)) return 0;
-    if (p.unlimited) return Infinity;
-    return Math.max(0, PLAN_CFG.monthlyQuota + p.extra - p.used);
+    return Math.max(0, PLAN_CFG.monthlyQuota - p.used);
   }
   // 扣 1 次查詢 → { ok, reason: 'locked'|'quota'|null, plan, remaining }
   function consumeQuery(p, now) {
@@ -123,9 +121,7 @@
     p.used += 1;
     return { ok: true, reason: null, plan: p, remaining: remaining(p, now) };
   }
-  function addPack(p, now) { p = normalizePlan(p, now); p.extra += PLAN_CFG.addonCount; return p; }
-  function setUnlimited(p, now, on) { p = normalizePlan(p, now); p.unlimited = on !== false; return p; }
-  function setTier(p, now, tier) { p = normalizePlan(p, now); p.tier = tier === 'paid' ? 'paid' : 'free'; if (p.tier === 'free') p.unlimited = false; return p; }
+  function setTier(p, now, tier) { p = normalizePlan(p, now); p.tier = tier === 'paid' ? 'paid' : 'free'; return p; }
   function grantDays(p, now, days) {
     p = normalizePlan(p, now);
     var today = dayKey(now);
@@ -259,7 +255,7 @@
     HOT_CARD_IDS: HOT_CARD_IDS, hotCards: hotCards,
     PLAN_CFG: PLAN_CFG, monthKey: monthKey, dayKey: dayKey, addDays: addDays,
     defaultPlan: defaultPlan, normalizePlan: normalizePlan, isPaid: isPaid, remaining: remaining,
-    consumeQuery: consumeQuery, addPack: addPack, setUnlimited: setUnlimited, setTier: setTier, grantDays: grantDays,
+    consumeQuery: consumeQuery, setTier: setTier, grantDays: grantDays,
     POINTS_CFG: POINTS_CFG, defaultLedger: defaultLedger, normalizeLedger: normalizeLedger,
     earnPoints: earnPoints, dailyLeft: dailyLeft, redeemDays: redeemDays,
     haversineKm: haversineKm, hasCoord: hasCoord, itemCardIds: itemCardIds, nearbyQuery: nearbyQuery,

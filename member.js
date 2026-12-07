@@ -1,8 +1,11 @@
 /* =========================================================
    專屬信用卡顧問｜凱因斯 — 會員／月費／點數任務 UI
-   - 附近優惠（月費 NT$59／月，每月 50 次；加購 50 次 NT$19；不限次 NT$99）
+   - 附近優惠（會員月費 NT$100／月，每月 50 次；用完顯示「下個月 1 日重置」，目前沒有加購）
      方案 B：data/nearby.js 自有資料＋瀏覽器 geolocation＋前端 Haversine 排序，不呼叫 Google Places。
-     地圖：Leaflet + OpenStreetMap 圖磚（CDN，失敗退回清單模式）。日後可換 Google Maps 只負責畫地圖（約 US$7／千次載入）。
+     定位：geolocation 失敗、被拒或 8 秒逾時（file://、沙盒預覽常見）→ 自動改用「選地標」，不會卡住。
+     地圖：Leaflet 1.9.4 放在同網域 vendor/leaflet/（不依賴 CDN）＋ OpenStreetMap 圖磚；
+       Leaflet 或圖磚載不到 → 退回清單模式並顯示原因。日後可換 Google Maps 只負責畫地圖（約 US$7／千次載入）。
+   - 狀態（我的卡、方案、次數、點數）經 store.js：localStorage 不可用時退回記憶體，流程照常。
    - 任務中心：辦卡／註冊任務 ＞ 問卷 ＞ 看廣告；點數換會員天數（不可換現金、不可轉讓）
    - 「這筆優惠不對」回報表單、toast、頁尾資料更新日
    目前全部是本地模擬（localStorage），資料存取一律經 window.KeynesAPI（api.js）。
@@ -17,7 +20,7 @@
   function $(s, r) { return (r || document).querySelector(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
   function fmt(n) { return Math.round(n).toLocaleString('zh-TW'); }
-  function owned() { try { return JSON.parse(localStorage.getItem('keynes.owned.v1')) || []; } catch (e) { return []; } }
+  function owned() { var o = window.KeynesStore.get('keynes.owned.v1', []); return Array.isArray(o) ? o : []; }
   function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return '官網'; } }
 
   /* ---------------- toast ---------------- */
@@ -38,16 +41,14 @@
   function planLine(p) {
     var pl = p.plan, cfg = p.cfg;
     var src = pl.tier === 'paid' ? '會員（模擬訂閱）' : '會員（點數兌換，至 ' + esc(pl.paidUntil) + '）';
-    var left = pl.unlimited ? '不限次數' : '本月剩 <b>' + fmt(p.remaining) + '</b>／' + (cfg.monthlyQuota + pl.extra) + ' 次';
+    var left = '本月剩 <b id="nb-left">' + fmt(p.remaining) + '</b>／' + cfg.monthlyQuota + ' 次';
     return '<div class="plan-bar"><span class="pill pill-paid">' + src + '</span><span>' + left + '（' + esc(pl.month) + '，每月 1 日重置）</span>' +
       (pl.tier === 'paid' ? '<button type="button" class="linkish" data-nb="free">切回免費（測試用）</button>' : '') + '</div>';
   }
   function plansHTML(cfg) {
     return '<div class="plans" id="plans">' +
       '<article class="plan plan-main"><p class="plan-name">會員月費</p><p class="plan-price">NT$' + cfg.monthlyPrice + '<small>／月</small></p>' +
-      '<ul><li>每月 ' + cfg.monthlyQuota + ' 次「附近優惠」查詢</li><li>依你的卡過濾停車場、餐廳、飯店優惠</li><li>高鐵升等、機場貴賓室、里程一次看</li><li>地圖＋距離排序，附官網連結</li></ul></article>' +
-      '<article class="plan"><p class="plan-name">加購次數</p><p class="plan-price">NT$' + cfg.addonPrice + '<small>／' + cfg.addonCount + ' 次</small></p><p class="plan-d">當月次數用完時加購，當月有效</p></article>' +
-      '<article class="plan"><p class="plan-name">不限次數</p><p class="plan-price">NT$' + cfg.unlimitedPrice + '<small>／月</small></p><p class="plan-d">常跑外勤、天天找停車的人</p></article></div>';
+      '<ul><li>每月 ' + cfg.monthlyQuota + ' 次「附近優惠」查詢（每月 1 日重置）</li><li>依你的卡過濾停車場、餐廳、飯店優惠</li><li>高鐵升等、機場貴賓室、里程一次看</li><li>地圖＋距離排序，附官網連結</li></ul></article></div>';
   }
   function lockHTML(p) {
     return '<div class="lock">' +
@@ -55,7 +56,7 @@
       '<div><b>附近優惠是會員功能</b><small>「結帳刷哪張最划算」永遠免費、不限次數，不受影響。</small></div></div>' +
       '<ul class="lock-feats">' + TYPES.map(function (t) { return '<li>' + esc(t[1]) + '</li>'; }).join('') + '</ul>' +
       plansHTML(p.cfg) +
-      '<div class="lock-actions"><button type="button" class="btn btn-primary" data-nb="trial">試用：切換為付費（模擬）</button>' +
+      '<div class="lock-actions"><button type="button" class="btn btn-primary" data-nb="trial">模擬開通月費 NT$' + p.cfg.monthlyPrice + '（不收費）</button>' +
       '<a class="btn btn-outline" href="#tasks">用點數換會員天數</a></div>' +
       '<p class="sim-note">測試用按鈕：目前尚未串接金流，不會收費；方案狀態只存在這台裝置的瀏覽器。</p></div>';
   }
@@ -89,10 +90,8 @@
   function drawQuotaOut(p) {
     var cfg = p.cfg, el = $('#nb-result'); if (!el) return;
     destroyMap();
-    el.innerHTML = '<div class="quota-out"><b>本月 ' + (cfg.monthlyQuota + p.plan.extra) + ' 次查詢已用完</b><p>下個月 1 日會自動重置；也可以：</p>' +
-      '<div class="lock-actions"><button type="button" class="btn btn-primary" data-nb="addon">加購 ' + cfg.addonCount + ' 次 NT$' + cfg.addonPrice + '（模擬）</button>' +
-      '<button type="button" class="btn btn-outline" data-nb="unlimited">升級不限次數 NT$' + cfg.unlimitedPrice + '／月（模擬）</button></div>' +
-      '<p class="sim-note">模擬畫面，不會真的收款；金流之後再接。</p></div>';
+    el.innerHTML = '<div class="quota-out" role="status"><b>本月次數已用完，下個月 1 日重置</b>' +
+      '<p>本月 ' + cfg.monthlyQuota + ' 次「附近優惠」查詢都用過了。「結帳刷哪張最划算」仍然免費、不限次數。</p></div>';
   }
   function distText(d) { return d == null ? '無固定座標' : d < 1 ? Math.round(d * 1000) + ' 公尺' : (Math.round(d * 10) / 10) + ' 公里'; }
   function drawResult(r) {
@@ -100,7 +99,7 @@
     var h = [], n = r.results.length;
     var located = r.results.filter(function (x) { return x.distanceKm != null || LG.hasCoord(x.item); });
     h.push('<p class="nb-sum">' + (nb.type === 'miles' ? '你持有的哩程卡' : '依你的 ' + owned().length + ' 張卡，附近有 <b>' + n + '</b> 筆' + esc(TYPE_LABEL[nb.type]) + '優惠') +
-      '　<span class="tag tag-sample">範例資料</span>　' + (r.remaining === Infinity ? '不限次數' : '本月剩 ' + fmt(r.remaining) + ' 次') + '</p>');
+      '　<span class="tag tag-sample">範例資料</span>　本月剩 ' + fmt(r.remaining) + ' 次</p>');
     if (nb.type !== 'miles') {
       if (located.length) h.push('<div class="nb-map" id="nb-map" role="img" aria-label="附近優惠地圖"></div><p class="muted small nb-map-note" id="nb-map-note">地圖：© OpenStreetMap 貢獻者。座標僅為公開地標的近似位置。</p>');
       if (n) {
@@ -141,27 +140,32 @@
     else destroyMap();
   }
 
-  /* ---- 地圖（Leaflet + OSM；CDN 失敗 → 清單模式） ---- */
-  var LEAFLET = { css: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css', js: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js' };
+  /* ---- 地圖（同網域 vendor/leaflet/ ＋ OSM 圖磚；任一載不到 → 清單模式並說明原因） ---- */
+  var LEAFLET = { css: 'vendor/leaflet/leaflet.css', js: 'vendor/leaflet/leaflet.js' };
+  var TILE_WAIT_MS = 8000;      // 8 秒內一張圖磚都沒載到 → 清單模式
   var leafletP = null;
   function loadLeaflet() {
     if (window.L && window.L.map) return Promise.resolve(window.L);
     if (leafletP) return leafletP;
     leafletP = new Promise(function (resolve, reject) {
-      var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = LEAFLET.css; link.crossOrigin = ''; document.head.appendChild(link);
+      if (!document.querySelector('link[data-leaflet]')) {
+        var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = LEAFLET.css; link.setAttribute('data-leaflet', '');
+        document.head.appendChild(link);
+      }
       var s = document.createElement('script'), done = false;
-      var t = setTimeout(function () { if (!done) { done = true; reject(new Error('timeout')); } }, 8000);
-      s.src = LEAFLET.js; s.async = true; s.crossOrigin = '';
-      s.onload = function () { if (done) return; done = true; clearTimeout(t); window.L ? resolve(window.L) : reject(new Error('no-global')); };
-      s.onerror = function () { if (done) return; done = true; clearTimeout(t); reject(new Error('load')); };
+      var t = setTimeout(function () { if (!done) { done = true; reject(new Error('地圖元件載入逾時')); } }, 8000);
+      s.src = LEAFLET.js; s.async = true;
+      s.onload = function () { if (done) return; done = true; clearTimeout(t); window.L && window.L.map ? resolve(window.L) : reject(new Error('地圖元件無法執行')); };
+      s.onerror = function () { if (done) return; done = true; clearTimeout(t); reject(new Error('找不到地圖元件 vendor/leaflet/leaflet.js')); };
       document.head.appendChild(s);
     }).catch(function (e) { leafletP = null; throw e; });
     return leafletP;
   }
   function destroyMap() { if (nb.map) { try { nb.map.remove(); } catch (e) { /* ignore */ } nb.map = null; } }
   function listMode(msg) {
+    destroyMap();
     var m = $('#nb-map'); if (m) m.remove();
-    var n = $('#nb-map-note'); if (n) n.textContent = msg;
+    var n = $('#nb-map-note'); if (n) { n.textContent = msg; n.classList.add('nb-map-fail'); }
   }
   function drawMap(rows) {
     destroyMap();
@@ -169,22 +173,33 @@
       var el = $('#nb-map'); if (!el) return;
       var map = L.map(el, { zoomAnimation: !REDUCE, fadeAnimation: !REDUCE, markerZoomAnimation: !REDUCE, scrollWheelZoom: false });
       nb.map = map;
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+      // 圖磚：載到任一張就算成功；8 秒內都失敗（離線、網路阻擋、file:// 沒有 Referer 被 OSM 拒絕）→ 清單模式
+      var tilesOk = 0, tilesBad = 0;
+      var layer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' });
+      layer.on('tileload', function () { tilesOk++; });
+      layer.on('tileerror', function () { tilesBad++; });
+      layer.addTo(map);
+      setTimeout(function () {
+        if (nb.map !== map || tilesOk) return;
+        listMode(navigator.onLine === false ? '目前離線，地圖圖磚載不到，已切換為清單模式（下方清單一樣可用）。' :
+          '地圖圖磚（tile.openstreetmap.org）' + (tilesBad ? '被阻擋或載入失敗' : '載入逾時') + '，已切換為清單模式（下方清單一樣可用）。' +
+          (location.protocol === 'file:' ? '用 file:// 直接開檔時 OSM 常會拒絕圖磚，請改用 http(s) 網址開啟。' : ''));
+      }, TILE_WAIT_MS);
       var pts = [];
       rows.slice(0, 8).forEach(function (x, i) {
         var ll = [x.item.lat, x.item.lng];
         // 地圖範圍：60 公里內的項目（至少最近的 1 筆）＋你的位置
         if (i === 0 || x.distanceKm == null || x.distanceKm <= 60) pts.push(ll);
-        L.circleMarker(ll, { radius: 8, color: '#0e2240', weight: 2, fillColor: '#b8925a', fillOpacity: .9 }).addTo(map)
+        L.circleMarker(ll, { radius: 8, color: '#002a56', weight: 2, fillColor: '#b8925a', fillOpacity: .9, className: 'nb-marker' }).addTo(map)
           .bindPopup('<b>' + esc(x.item.name) + '</b><br>' + esc(distText(x.distanceKm)) + '<br><small>範例資料</small>');
       });
       if (nb.pos) {
         pts.push([nb.pos.lat, nb.pos.lng]);
-        L.circleMarker([nb.pos.lat, nb.pos.lng], { radius: 7, color: '#fff', weight: 3, fillColor: '#24497d', fillOpacity: 1 }).addTo(map).bindPopup('你的位置');
+        L.circleMarker([nb.pos.lat, nb.pos.lng], { radius: 7, color: '#fff', weight: 3, fillColor: '#24497d', fillOpacity: 1, className: 'nb-marker-me' }).addTo(map).bindPopup(esc(nb.posLabel || '你的位置'));
       }
       if (pts.length === 1) map.setView(pts[0], 14);
       else map.fitBounds(pts, { padding: [28, 28], maxZoom: 15, animate: !REDUCE });
-    }).catch(function () { listMode('地圖元件載入失敗（可能離線或網路阻擋），已切換為清單模式。'); });
+    }).catch(function (e) { listMode((e && e.message ? e.message : '地圖元件載入失敗') + '，已切換為清單模式。'); });
   }
 
   function doSearch() {
@@ -209,15 +224,38 @@
     nb.pos = pos; nb.posLabel = label; nb.landmark = lmId || '';
     var t = $('#nb-loc-text'); if (t) t.textContent = '位置：' + label;
   }
+  // 定位：失敗、被拒或 8 秒沒回應（file://、沙盒 iframe 常見；權限詢問視窗沒人按也會卡住）→ 自動改用「選地標」
+  var GEO_MS = 8000, geoTok = 0;
   function geo() {
-    var t = $('#nb-loc-text');
-    if (!navigator.geolocation) { if (t) t.textContent = '這個瀏覽器不支援定位，請改選地標。'; return; }
-    if (t) t.textContent = '定位中…';
-    navigator.geolocation.getCurrentPosition(function (p) {
-      setPos({ lat: p.coords.latitude, lng: p.coords.longitude }, '目前位置（±' + Math.round(p.coords.accuracy) + ' 公尺）');
-    }, function () {
-      if (t) t.textContent = '無法取得位置（未允許定位或訊號不足），請改選地標。';
-    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+    var t = $('#nb-loc-text'), tok = ++geoTok, done = false;
+    function fallback(why) {
+      if (done || tok !== geoTok) return; done = true;
+      var sel = $('#nb-landmark');
+      if (sel) {
+        sel.classList.add('nb-landmark-hot');
+        // 還沒有位置：先幫忙選第一個地標（台北車站），可以直接查；使用者可再改
+        if (!nb.pos && sel._lm && sel._lm.length) { sel.value = sel._lm[0].id; setPos({ lat: sel._lm[0].lat, lng: sel._lm[0].lng }, sel._lm[0].name + '（地標）', sel._lm[0].id); }
+        try { sel.focus(); } catch (e) { /* ignore */ }
+      }
+      if (t) t.textContent = why + '已改用地標' + (nb.pos ? '：' + nb.posLabel + '，可在左邊下拉改選。' : '，請從下拉選一個。');
+    }
+    if (!navigator.geolocation || !window.isSecureContext) {
+      fallback(!navigator.geolocation ? '這個瀏覽器不支援定位，' : '這個網址不是 https，瀏覽器不允許定位，');
+      return;
+    }
+    if (t) t.textContent = '定位中…（最多 8 秒）';
+    var timer = setTimeout(function () { fallback('定位超過 8 秒沒有回應，'); }, GEO_MS);
+    try {
+      navigator.geolocation.getCurrentPosition(function (p) {
+        clearTimeout(timer);
+        if (done || tok !== geoTok) return; done = true;
+        var sel = $('#nb-landmark'); if (sel) { sel.value = ''; sel.classList.remove('nb-landmark-hot'); }
+        setPos({ lat: p.coords.latitude, lng: p.coords.longitude }, '目前位置（±' + Math.round(p.coords.accuracy) + ' 公尺）');
+      }, function (err) {
+        clearTimeout(timer);
+        fallback(err && err.code === 1 ? '沒有定位權限（未允許、或預覽環境不提供），' : '無法取得位置，');
+      }, { enableHighAccuracy: false, timeout: GEO_MS, maximumAge: 60000 });
+    } catch (e) { clearTimeout(timer); fallback('無法定位，'); }
   }
 
   nbRoot.addEventListener('click', function (e) {
@@ -226,15 +264,13 @@
     var a = t.getAttribute('data-nb');
     if (a === 'trial') API.setTier('paid').then(function () { toast('已切換為付費（模擬），不會收費'); renderNearby(); });
     else if (a === 'free') API.setTier('free').then(function () { nb.result = null; nb.quotaOut = false; renderNearby(); });
-    else if (a === 'addon') API.buyAddon().then(function () { nb.quotaOut = false; toast('已加購 50 次（模擬，未收款）'); renderNearby(); });
-    else if (a === 'unlimited') API.upgradeUnlimited().then(function () { nb.quotaOut = false; toast('已升級不限次數（模擬，未收款）'); renderNearby(); });
     else if (a === 'geo') geo();
     else if (a === 'search') doSearch();
   });
   nbRoot.addEventListener('change', function (e) {
     if (e.target.id !== 'nb-landmark') return;
     var l = (e.target._lm || []).filter(function (x) { return x.id === e.target.value; })[0];
-    if (l) setPos({ lat: l.lat, lng: l.lng }, l.name + '（地標）', l.id);
+    if (l) { geoTok++; e.target.classList.remove('nb-landmark-hot'); setPos({ lat: l.lat, lng: l.lng }, l.name + '（地標）', l.id); }
   });
 
   /* =========================================================
@@ -353,7 +389,7 @@
     var f = e.target.closest('form.survey'); if (!f) return;
     e.preventDefault();
     var ans = { q1: f.q1.value, q2: f.q2.value, q3: f.q3.value, at: new Date().toISOString() };
-    try { localStorage.setItem('keynes.survey.v1', JSON.stringify(ans)); } catch (err) { /* ignore */ }   // 模擬：之後改送問卷平台／後端
+    window.KeynesStore.set('keynes.survey.v1', ans);   // 模擬：之後改送問卷平台／後端
     API.earnPoints('survey', f.getAttribute('data-ref')).then(function (r) {
       tk.surveyOpen = false; toast(r.ok ? '感謝填寫，+' + r.pts + ' 點' : '這份問卷已填過'); renderTasks();
     });

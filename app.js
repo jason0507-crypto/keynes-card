@@ -36,12 +36,11 @@
   } catch (e) { /* 舊瀏覽器忽略 */ }
   state.owned = state.owned.filter(function (id) { return CARD_BY_ID[id]; });
 
-  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  // 儲存一律經 store.js（localStorage 不可用時退回記憶體）
+  function load(k, d) { return window.KeynesStore.get(k, d); }
   function save() {
-    try {
-      localStorage.setItem(LS_OWNED, JSON.stringify(state.owned));
-      localStorage.setItem(LS_STATE, JSON.stringify({ cat: state.cat, amount: state.amount }));
-    } catch (e) { /* 無痕模式等情況忽略 */ }
+    window.KeynesStore.set(LS_OWNED, state.owned);
+    window.KeynesStore.set(LS_STATE, { cat: state.cat, amount: state.amount });
   }
   function $(s, r) { return (r || document).querySelector(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
@@ -508,15 +507,15 @@
     var h = [stageBar()];
     h.push('<div class="pick-view"><h2>' + esc(o.title || '你在哪裡消費？') + '</h2>' + (o.msg ? '<p class="pick-msg">' + esc(o.msg) + '</p>' : ''));
     if (o.thumb) h.push('<img class="thumb" src="' + o.thumb + '" alt="你上傳的照片">');
-    if (o.cands && o.cands.length) {
-      h.push('<h3 class="ans-sub">' + esc(o.candTitle || '是這幾家嗎？') + '</h3><div class="cands">' + o.cands.map(function (g) {
-        return '<button type="button" class="cand" data-m="' + esc(g.name) + '"><b>' + esc(g.name) + '</b><small>' + esc(M.catLabel(g.catId)) + '</small></button>';
-      }).join('') + '</div>');
-    }
-    h.push('<h3 class="ans-sub">' + esc(o.searchTitle || (o.cands && o.cands.length ? '都不是？輸入店名' : '輸入店名')) + '</h3>' +
+    var candH = o.cands && o.cands.length ? '<h3 class="ans-sub">' + esc(o.candTitle || '是這幾家嗎？') + '</h3><div class="cands">' + o.cands.map(function (g) {
+      return '<button type="button" class="cand" data-m="' + esc(g.name) + '"><b>' + esc(g.name) + '</b><small>' + esc(M.catLabel(g.catId)) + '</small></button>';
+    }).join('') + '</div>' : '';
+    var searchH = '<h3 class="ans-sub">' + esc(o.searchTitle || (candH && !o.searchFirst ? '都不是？輸入店名' : '輸入店名')) + '</h3>' +
       '<div class="ac"><label class="search"><span class="sr">店名</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
       '<input id="q-search" type="search" placeholder="店名或網址，例如：全家、thsrc.com.tw" autocomplete="off" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="q-sugg" aria-autocomplete="list"></label>' +
-      '<ul class="sugg" id="q-sugg" role="listbox" hidden></ul></div>');
+      '<ul class="sugg" id="q-sugg" role="listbox" hidden></ul></div>';
+    // 逾時／不支援：搜尋框放最上面（使用者不用捲動就能輸入），候選在下
+    h.push(o.searchFirst ? searchH + candH : candH + searchH);
     h.push('<h3 class="ans-sub">或直接選類別</h3><div class="chips cat-chips">' + CATS.map(function (c) {
       return '<button type="button" class="chip" data-cat="' + esc(c.id) + '">' + esc(c.label) + '</button>';
     }).join('') + '</div>');
@@ -877,7 +876,7 @@
       var k = e && e.kind;
       if (k === 'unsupported') {
         showOcrWarn();
-        renderPick({ title: '此預覽環境不支援拍照辨識', msg: UNSUP_MSG + '，一樣能給你答案。', thumb: quick.thumb, cands: M.popular.slice(0, 6), candTitle: '常見店家', focus: true });
+        renderPick({ title: '此預覽環境不支援拍照辨識', msg: UNSUP_MSG + '，一樣能給你答案。', thumb: quick.thumb, cands: M.popular.slice(0, 6), candTitle: '常見店家', searchFirst: true, focus: true });
         return;
       }
       var why = k === 'engine-timeout' ? '辨識元件 ' + Math.round(ENGINE_WAIT_MS / 1000) + ' 秒內沒載入完成（會在背景繼續下載，稍後再拍一次通常就好）。' :
@@ -889,7 +888,7 @@
         if (!alive()) return;
         var list = mt && mt.list.length ? mt.list.slice(0, 5) : M.popular.slice(0, 6);
         renderPick({ title: '找不到？直接輸入店名', msg: why + '先從下面挑，或直接輸入店名，一樣能給你答案。', thumb: quick.thumb,
-          cands: list, candTitle: mt && mt.list.length ? '照片裡最像的店家' : '常見店家', text: txt, focus: true });
+          cands: list, candTitle: mt && mt.list.length ? '照片裡最像的店家' : '常見店家', text: txt, searchFirst: true, focus: true });
       });
     });
   }
@@ -911,7 +910,7 @@
   function closeSheet() {
     $('#sheet-cards').hidden = true;
     document.body.classList.remove('sheet-open');
-    try { localStorage.setItem(LS_ONBOARD, 'true'); } catch (e) { /* ignore */ }
+    window.KeynesStore.set(LS_ONBOARD, true);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
