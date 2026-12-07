@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>專屬信用卡顧問｜凱因斯 — 這筆刷哪張最划算</title>
+  <meta name="description" content="專屬信用卡顧問｜凱因斯：輸入店名、貼上網址或拍下發票，立即告訴你手上哪張信用卡回饋最多，含上限、登錄與切換方案條件。">
+  <meta name="theme-color" content="#0e2240">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="凱因斯">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要內容</a>
+
+  <header class="topbar" id="top">
+    <div class="wrap topbar-in">
+      <a class="brand" href="#top" aria-label="專屬信用卡顧問｜凱因斯 首頁">
+        <span class="brand-mark" aria-hidden="true">凱</span>
+        <span class="brand-text">
+          <span class="brand-sub">專屬信用卡顧問</span>
+          <span class="brand-main">凱因斯</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="主要導覽">
+        <a href="#quick">刷哪張</a>
+        <a href="#nearby">附近優惠</a>
+        <a href="#tasks">任務中心</a>
+        <a href="#perks">卡片權益</a>
+        <a href="#advanced">進階模式</a>
+        <button type="button" class="btn btn-outline btn-sm" data-open-cards>我的卡 <b class="js-owned-n">0</b></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 免費層：結帳時刷哪張最划算（無次數限制） -->
+    <section class="photo-hero" id="quick" aria-labelledby="quick-title">
+      <input class="sr" type="file" id="file-cam" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+      <input class="sr" type="file" id="file-album" accept="image/*" tabindex="-1" aria-hidden="true">
+
+      <div class="wrap quick-in">
+        <div id="q-home">
+          <p class="kicker">結帳前，問一下凱因斯</p>
+          <h1 id="quick-title">這筆刷哪張最划算？</h1>
+
+          <div class="ask">
+            <div class="ac ask-ac">
+              <label class="search ask-search">
+                <span class="sr">店名或網址</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="home-q" type="search" placeholder="輸入店名或貼上網址" autocomplete="off" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="home-sugg" aria-autocomplete="list">
+              </label>
+              <ul class="sugg" id="home-sugg" role="listbox" hidden></ul>
+            </div>
+            <p class="ask-hint">例如：全家、星巴克、momo、agoda.com、https://www.thsrc.com.tw</p>
+            <div class="ask-alt">
+              <label for="file-cam" class="btn btn-outline ask-cam" role="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-1.8A1.5 1.5 0 0 1 10.6 3.5h2.8a1.5 1.5 0 0 1 1.2.7L15.9 6h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.3" r="3.6"/></svg>拍照掃描（發票／招牌）
+              </label>
+              <label for="file-album" class="btn btn-ghost ask-album" role="button">從相簿選圖</label>
+            </div>
+          </div>
+
+          <h2 class="chips-title">快捷類別</h2>
+          <div class="chips quick-cats" id="q-cats"></div>
+
+          <h2 class="chips-title">常用店家</h2>
+          <div class="chips" id="q-chips"></div>
+
+          <div class="mycards" id="q-mycards"></div>
+          <p class="privacy">免費使用、沒有次數限制。照片只在你的手機上辨識，不會上傳。</p>
+
+          <nav class="tier-links" aria-label="更多功能">
+            <a href="#nearby" class="tier-link"><b>附近優惠</b><small>停車、餐廳、飯店、機場・會員</small></a>
+            <a href="#tasks" class="tier-link"><b>任務中心</b><small>完成任務得點數，換會員天數</small></a>
+            <a href="#perks" class="tier-link"><b>卡片權益</b><small>高鐵、機場、停車總覽</small></a>
+          </nav>
+        </div>
+
+        <div id="q-stage" hidden aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 月費層：附近優惠 -->
+    <section class="member" id="nearby" aria-labelledby="h-nearby">
+      <div class="wrap">
+        <p class="kicker">會員功能・NT$59／月</p>
+        <h2 id="h-nearby">附近優惠：用你的卡找停車、餐廳、飯店與機場禮遇</h2>
+        <p class="perks-desc">幫你省時間：依你所在位置與你持有的卡，主動列出附近可用的優惠，並附官方連結。</p>
+        <div id="nearby-body" class="member-body"></div>
+      </div>
+    </section>
+
+    <!-- 點數任務 -->
+    <section class="member member-tasks" id="tasks" aria-labelledby="h-tasks">
+      <div class="wrap">
+        <p class="kicker">不想付費？花點時間也可以</p>
+        <h2 id="h-tasks">任務中心：完成任務得點數</h2>
+        <p class="perks-desc">點數可換會員功能天數。點數不可兌換現金、不可轉讓。</p>
+        <div id="tasks-body" class="member-body"></div>
+      </div>
+    </section>
+
+    <!-- 我的卡權益總覽 -->
+    <section class="perks" id="perks" aria-labelledby="h-perks">
+      <div class="wrap">
+        <p class="kicker">不只比回饋 %</p>
+        <h2 id="h-perks">我的卡權益總覽：高鐵、飯店、機場、停車、保險</h2>
+        <p class="perks-desc">整理各銀行官網、權益頁與官方 PDF 公告的非現金權益，依類型分組並標出需預約或登錄的項目。權益不換算成金額，也不和回饋 % 一起排名；條件較多的只列重點，詳細條件請看官網。</p>
+        <div id="perks-body" class="perks-body"></div>
+      </div>
+    </section>
+
+    <!-- 進階／手動模式 -->
+    <section class="adv-intro" id="advanced" aria-labelledby="h-adv">
+      <div class="wrap">
+        <p class="step-label">進階模式</p>
+        <h2 id="h-adv">手動選卡、選通路，看完整排序</h2>
+        <p class="panel-desc">想比較所有卡、看每張卡的完整條件，可用下方三步驟。</p>
+        <dl class="mini-stats">
+          <div><dt>收錄信用卡</dt><dd><span id="stat-cards">—</span> 張</dd></div>
+          <div><dt>涵蓋銀行</dt><dd><span id="stat-banks">—</span> 家</dd></div>
+          <div><dt>消費通路</dt><dd><span id="stat-cats">—</span> 類</dd></div>
+          <div><dt>收錄店家</dt><dd><span id="stat-merchants">—</span> 家</dd></div>
+          <div><dt>權益方案</dt><dd><span id="stat-parking">—</span> 個</dd></div>
+          <div><dt>最後查核</dt><dd><span id="stat-date">—</span></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 流程 -->
+    <section class="flow" aria-label="使用流程">
+      <div class="wrap flow-in">
+        <a class="flow-item" href="#step-cards"><span class="flow-no">1</span><span><b>選擇持有卡片</b><small>只存在你的瀏覽器</small></span></a>
+        <a class="flow-item" href="#step-scene"><span class="flow-no">2</span><span><b>選擇消費情境</b><small>通路與金額</small></span></a>
+        <a class="flow-item" href="#step-result"><span class="flow-no">3</span><span><b>查看最划算排序</b><small>含上限與條件</small></span></a>
+      </div>
+    </section>
+
+    <div class="wrap content">
+      <!-- STEP 1 -->
+      <section class="panel" id="step-cards" aria-labelledby="h-cards">
+        <header class="panel-head">
+          <p class="step-label">STEP 1</p>
+          <h2 id="h-cards">選擇你持有的信用卡</h2>
+          <p class="panel-desc">先選銀行、再選卡；設定只儲存在本機瀏覽器（localStorage），不上傳、不需登入。<span class="owned-badge" aria-live="polite">已選 <b id="owned-count">0</b> 張</span></p>
+        </header>
+        <div id="adv-picker" class="picker"></div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="panel" id="step-scene" aria-labelledby="h-scene">
+        <header class="panel-head">
+          <p class="step-label">STEP 2</p>
+          <h2 id="h-scene">選擇消費情境</h2>
+          <p class="panel-desc">選一個通路或類別；填入金額，會依回饋上限估算實際可得回饋。</p>
+        </header>
+
+        <div id="cat-groups" class="cat-groups"></div>
+
+        <div class="amount">
+          <label for="amount-input">消費金額（新臺幣，選填）</label>
+          <div class="amount-row">
+            <div class="amount-field">
+              <span class="cur">NT$</span>
+              <input id="amount-input" type="number" inputmode="numeric" min="0" step="1" placeholder="例如 3000">
+            </div>
+            <div class="quick" id="quick-amounts">
+              <button type="button" data-amt="500">500</button>
+              <button type="button" data-amt="1000">1,000</button>
+              <button type="button" data-amt="3000">3,000</button>
+              <button type="button" data-amt="10000">10,000</button>
+              <button type="button" data-amt="" class="ghost">清除</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="panel panel-result" id="step-result" aria-labelledby="h-result">
+        <header class="panel-head">
+          <p class="step-label">STEP 3</p>
+          <h2 id="h-result">你手上哪張最划算</h2>
+          <p class="panel-desc" id="result-context">請先選擇消費情境。</p>
+        </header>
+        <ol class="rank" id="rank-owned" aria-live="polite"></ol>
+
+        <div class="miles-block" id="miles-block" hidden>
+          <h3 class="sub-title">哩程卡<small>以哩數計算，不與現金回饋混排</small></h3>
+          <ol class="rank rank-miles" id="rank-miles"></ol>
+        </div>
+      </section>
+
+      <section class="panel panel-others" aria-labelledby="h-others">
+        <header class="panel-head">
+          <p class="step-label">參考比較</p>
+          <h2 id="h-others">你沒有、但更划算的卡</h2>
+          <p class="panel-desc">僅供比較；本站目前沒有任何合作申辦連結。</p>
+        </header>
+        <ol class="rank rank-others" id="rank-others"></ol>
+      </section>
+
+      <section class="panel how" id="how" aria-labelledby="h-how">
+        <header class="panel-head">
+          <p class="step-label">計算方式</p>
+          <h2 id="h-how">回饋怎麼算</h2>
+        </header>
+        <ol class="how-list">
+          <li><b>只計現行優惠</b>每條規則都有活動期間；過期或尚未開始的規則不列入排序。</li>
+          <li><b>上限照實計算</b>估算回饋＝不封頂部分＋min(加碼部分, 上限)。上限多按「月／帳單週期」計，實際剩餘額度依你當期已刷金額而定。</li>
+          <li><b>條件逐項標示</b>需登錄、切換方案、自動扣繳、名額限制等以標籤列出；排序時假設條件皆已達成。</li>
+          <li><b>點數以 1 點＝1 元估算</b>僅限銀行明示 1 點折抵 1 元者；LINE POINTS、蝦幣、街口幣等使用範圍不同。哩程卡另列，不換算現金。</li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <div class="foot-brand">
+        <span class="brand-mark" aria-hidden="true">凱</span>
+        <span class="brand-text"><span class="brand-sub">專屬信用卡顧問</span><span class="brand-main">凱因斯</span></span>
+      </div>
+      <div class="foot-text">
+        <p class="disclaimer"><b>免責聲明</b>信用卡優惠隨時變動，本站資料整理自各銀行官網公告，僅供參考，不構成任何金融商品推薦；實際回饋、上限與條件請以各銀行官網最新公告為準。每張卡均附資料來源連結與最後查核日期。</p>
+        <p class="foot-meta" id="foot-dates">資料最後更新日：卡片 <span id="foot-date">—</span>・權益 <span id="foot-perk-date">—</span></p>
+        <p class="foot-meta">持卡設定、方案與點數目前僅存於本機瀏覽器。</p>
+        <p class="foot-links"><a href="terms.html">服務條款（草稿）</a><a href="#nearby">會員方案</a><a href="#tasks">任務中心</a></p>
+        <p class="foot-meta">謹慎理財，信用至上。</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 我的卡設定：先選銀行、再選卡 -->
+  <div class="sheet" id="sheet-cards" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-backdrop" data-close-sheet></div>
+    <div class="sheet-panel" tabindex="-1">
+      <header class="sheet-head">
+        <div>
+          <p class="step-label" id="sheet-kicker">我的卡</p>
+          <h2 id="sheet-title">選擇你手上有的信用卡</h2>
+          <p class="panel-desc">先選銀行、再選卡。只存在這台裝置的瀏覽器，隨時可改。</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-sheet aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
+      <div class="sheet-list picker" id="sheet-picker"></div>
+      <footer class="sheet-foot">
+        <button type="button" class="btn btn-ghost" id="sheet-skip">先略過</button>
+        <button type="button" class="btn btn-primary" id="sheet-done">完成（已選 <b class="js-owned-n">0</b> 張）</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- 「這筆優惠不對」回報 -->
+  <div class="sheet" id="report-dlg" hidden role="dialog" aria-modal="true" aria-labelledby="report-title">
+    <div class="sheet-backdrop" data-close-report></div>
+    <form class="sheet-panel report-panel" id="report-form" tabindex="-1">
+      <header class="sheet-head">
+        <div>
+          <p class="step-label">回報</p>
+          <h2 id="report-title">這筆優惠不對？</h2>
+          <p class="panel-desc" id="report-what"></p>
+        </div>
+        <button type="button" class="icon-btn" data-close-report aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
+      <fieldset class="report-reasons">
+        <legend>原因</legend>
+        <label><input type="radio" name="reason" value="rate" required> 回饋率或金額不對</label>
+        <label><input type="radio" name="reason" value="ended"> 活動已結束／尚未開始</label>
+        <label><input type="radio" name="reason" value="cond"> 條件（登錄、方案、上限）不對</label>
+        <label><input type="radio" name="reason" value="place"> 店家類別或地點不對</label>
+        <label><input type="radio" name="reason" value="other"> 其他</label>
+      </fieldset>
+      <label class="report-note">備註（選填）<textarea name="note" rows="3" maxlength="300" placeholder="例如：官網已改成 2%，或附上公告網址"></textarea></label>
+      <p class="muted small" id="report-pts"></p>
+      <footer class="sheet-foot">
+        <button type="button" class="btn btn-ghost" data-close-report>取消</button>
+        <button type="submit" class="btn btn-primary">送出回報</button>
+      </footer>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data/cards.js"></script>
+  <script src="data/merchants.js"></script>
+  <script src="engine.js"></script>
+  <script src="data/perks.js"></script>
+  <script src="data/nearby.js"></script>
+  <script src="logic.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+  <script src="perks-ui.js"></script>
+  <script src="member.js"></script>
+</body>
+</html>

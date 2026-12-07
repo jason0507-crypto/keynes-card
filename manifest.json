@@ -1,0 +1,15 @@
+{
+  "name": "專屬信用卡顧問｜凱因斯",
+  "short_name": "凱因斯",
+  "description": "專屬信用卡顧問｜凱因斯：依通路與金額，找出你手上最划算的信用卡。",
+  "lang": "zh-Hant-TW",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e2240",
+  "theme_color": "#0e2240",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
