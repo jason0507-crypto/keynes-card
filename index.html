@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>專屬信用卡顧問｜凱因斯 — 這筆刷哪張最划算</title>
   <meta name="description" content="專屬信用卡顧問｜凱因斯：輸入店名、貼上網址或拍下發票，立即告訴你手上哪張信用卡回饋最多，含上限、登錄與切換方案條件。">
-  <meta name="theme-color" content="#0e2240">
+  <meta name="theme-color" content="#002a56">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="凱因斯">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="alternate icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -21,7 +23,7 @@
   <header class="topbar" id="top">
     <div class="wrap topbar-in">
       <a class="brand" href="#top" aria-label="專屬信用卡顧問｜凱因斯 首頁">
-        <span class="brand-mark" aria-hidden="true">凱</span>
+        <img class="brand-mark" src="assets/keynes-k.png" alt="" width="44" height="39" aria-hidden="true">
         <span class="brand-text">
           <span class="brand-sub">專屬信用卡顧問</span>
           <span class="brand-main">凱因斯</span>
@@ -65,6 +67,7 @@
               </label>
               <label for="file-album" class="btn btn-ghost ask-album" role="button">從相簿選圖</label>
             </div>
+            <p class="ask-warn" id="ocr-warn" role="status" hidden></p>
           </div>
 
           <h2 class="chips-title">快捷類別</h2>
@@ -224,7 +227,7 @@
   <footer class="foot">
     <div class="wrap foot-in">
       <div class="foot-brand">
-        <span class="brand-mark" aria-hidden="true">凱</span>
+        <img class="brand-mark" src="assets/keynes-k.png" alt="" width="44" height="39" aria-hidden="true">
         <span class="brand-text"><span class="brand-sub">專屬信用卡顧問</span><span class="brand-main">凱因斯</span></span>
       </div>
       <div class="foot-text">
@@ -295,6 +298,7 @@
   <script src="data/nearby.js"></script>
   <script src="logic.js"></script>
   <script src="api.js"></script>
+  <script src="ocr.js"></script>
   <script src="app.js"></script>
   <script src="perks-ui.js"></script>
   <script src="member.js"></script>

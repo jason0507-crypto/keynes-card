@@ -8,6 +8,7 @@
   --navy-2: #173560;
   --navy-3: #24497d;
   --navy-tint: #eef2f8;
+  --k-blue: #002a56;
   --gold: #b8925a;
   --gold-2: #d3b483;
   --gold-tint: #faf5ec;
@@ -65,14 +66,11 @@ button { cursor: pointer; }
 .btn-outline-light:hover { background: rgba(255,255,255,.1); }
 
 /* ---------- Brand ---------- */
-.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); }
-.brand-mark {
-  width: 38px; height: 38px; border-radius: 8px; display: grid; place-items: center;
-  background: var(--navy); color: var(--gold-2); font-weight: 700; font-size: 20px;
-  box-shadow: inset 0 0 0 1px rgba(211,180,131,.35);
-}
-.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
-.brand-sub { font-size: 11.5px; letter-spacing: .18em; color: var(--muted); }
+/* 凱因斯藍色 K（assets/keynes-k.png，原圖裁切；色值 #002a56） */
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--k-blue); }
+.brand-mark { width: 44px; height: auto; flex: none; display: block; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; padding-left: 10px; border-left: 1px solid var(--line-2); }
+.brand-sub { font-size: 11.5px; letter-spacing: .18em; color: #5a6c86; }
 .brand-main { font-size: 19px; font-weight: 700; letter-spacing: .12em; }
 
 /* ---------- Top bar ---------- */
@@ -295,6 +293,8 @@ button { cursor: pointer; }
 @media (min-width: 800px) { .foot-in { grid-template-columns: 260px 1fr; } }
 .foot-brand { display: flex; align-items: center; gap: 10px; color: #fff; align-self: start; }
 .foot-brand .brand-sub { color: rgba(255,255,255,.6); }
+.foot-brand .brand-mark { width: 46px; padding: 5px 4px; background: #fff; border-radius: 9px; box-sizing: border-box; }
+.foot-brand .brand-text { border-left-color: rgba(255,255,255,.22); }
 .disclaimer { margin: 0 0 10px; font-size: 13.5px; line-height: 1.8; }
 .disclaimer b { color: var(--gold-2); margin-right: 8px; }
 .foot-meta { margin: 0 0 4px; font-size: 12.5px; color: rgba(255,255,255,.5); }
@@ -577,6 +577,7 @@ body.sheet-open { overflow: hidden; }
 .ask-ac .sugg { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; }
 .ask-hint { margin: 8px 2px 0; font-size: 12.5px; color: var(--muted); }
 .ask-alt { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ask-warn { margin: 10px 2px 0; padding: 8px 12px; font-size: 13px; color: #7a4b00; background: #fff6e0; border: 1px solid #f1d9a6; border-radius: 10px; }
 .ask-alt .btn { height: 42px; border-radius: 999px; cursor: pointer; font-size: 14px; padding: 0 16px; }
 .ask-cam { flex: 1 1 auto; }
 .quick-cats .chip { font-weight: 600; color: var(--navy); border-color: var(--line-2); background: var(--bg); }

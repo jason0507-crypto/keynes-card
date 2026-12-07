@@ -318,17 +318,20 @@
 
   /* =========================================================
      拍照／反向查詢主功能
-     拍照（或從相簿）→ 本機 canvas 前處理 → tesseract.js（CDN）辨識文字
+     拍照（或從相簿）→ 本機 canvas 前處理（長邊 1024、灰階、拉對比）→ 電子發票 QR 優先
+     → tesseract.js（ocr.js，從同網域 vendor/ 載入）先辨識最大文字區塊／上半部 → 整張
      → engine 比對 data/merchants.js → 類別 → 我的卡第 1 名＋備選＋「辦這張更多」
-     辨識失敗、信心不足、CDN 載入失敗 → 候選店家＋店名搜尋＋類別選擇
+     硬逾時：引擎載入 15 秒、辨識 10 秒；逾時／環境不支援／信心不足 → 候選店家＋店名搜尋＋類別選擇
      ========================================================= */
   var DEFAULT_AMT = 500;
   var LS_ONBOARD = 'keynes.onboarded.v1';
   var M = window.KeynesEngine.makeMatcher(window.MERCHANT_DATA || { rows: [] }, DATA);
-  var OCR_CFG = window.KEYNES_OCR || {};   // 測試或自架時可覆寫：{ src, workerPath, corePath, langPath }
-  var TESS_SRC = OCR_CFG.src || 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';
+  var OCR_CFG = window.KEYNES_OCR || {};   // 測試或自架時可覆寫：{ base, jsqrSrc, engineWaitMs, recogMs }
+  var OCR = window.KeynesOCR;
+  var ENGINE_WAIT_MS = OCR_CFG.engineWaitMs || 15000;   // 使用者等引擎最多 15 秒（引擎會在背景繼續載入）
+  var RECOG_MS = OCR_CFG.recogMs || 10000;              // 辨識（所有回合合計）最多 10 秒
   var quick = { view: 'home', target: null, amount: null, job: 0, lastOcr: null, thumb: null };
-  var ocrWorker = null, ocrProgress = null, workerP = null, ocrStart = 0;
+  var ocrStart = 0;
 
   function stageEl() { return $('#q-stage'); }
   function show(view, html) {
@@ -506,11 +509,11 @@
     h.push('<div class="pick-view"><h2>' + esc(o.title || '你在哪裡消費？') + '</h2>' + (o.msg ? '<p class="pick-msg">' + esc(o.msg) + '</p>' : ''));
     if (o.thumb) h.push('<img class="thumb" src="' + o.thumb + '" alt="你上傳的照片">');
     if (o.cands && o.cands.length) {
-      h.push('<h3 class="ans-sub">是這幾家嗎？</h3><div class="cands">' + o.cands.map(function (g) {
+      h.push('<h3 class="ans-sub">' + esc(o.candTitle || '是這幾家嗎？') + '</h3><div class="cands">' + o.cands.map(function (g) {
         return '<button type="button" class="cand" data-m="' + esc(g.name) + '"><b>' + esc(g.name) + '</b><small>' + esc(M.catLabel(g.catId)) + '</small></button>';
       }).join('') + '</div>');
     }
-    h.push('<h3 class="ans-sub">' + (o.cands && o.cands.length ? '都不是？輸入店名' : '輸入店名') + '</h3>' +
+    h.push('<h3 class="ans-sub">' + esc(o.searchTitle || (o.cands && o.cands.length ? '都不是？輸入店名' : '輸入店名')) + '</h3>' +
       '<div class="ac"><label class="search"><span class="sr">店名</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
       '<input id="q-search" type="search" placeholder="店名或網址，例如：全家、thsrc.com.tw" autocomplete="off" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="q-sugg" aria-autocomplete="list"></label>' +
       '<ul class="sugg" id="q-sugg" role="listbox" hidden></ul></div>');
@@ -633,7 +636,34 @@
       x2.putImageData(o, 0, 0);
       return c2;
     }
-    return { normal: out(false), inverted: out(true), dark: sum / n < 110 };
+    var dark = sum / n < 110;
+    return { normal: out(false), inverted: out(true), dark: dark, band: textBand(g, cw, ch, dark) };
+  }
+  // 最大文字區塊（招牌／店名列）：統計每一列「緊鄰亮底的明暗邊緣」數量（文字＝亮底上的深色筆畫），
+  // 取最密集的水平帶。雜亂背景（灰牆、人群）的邊緣兩側都不夠亮，不會被選中。回傳 {y,h} 或 null。
+  function textBand(g, w, h, dark) {
+    var rows = new Float32Array(h), x, y, a, b;
+    for (y = 0; y < h; y++) {
+      var c = 0, o = y * w;
+      for (x = 0; x < w - 2; x += 2) {
+        a = g[o + x]; b = g[o + x + 2];
+        if (dark) { a = 255 - a; b = 255 - b; }
+        if (Math.abs(a - b) > 60 && (a > 200 || b > 200)) c++;
+      }
+      rows[y] = c;
+    }
+    var win = Math.max(3, Math.round(h / 40)), sm = new Float32Array(h), acc = 0;
+    for (y = 0; y < h; y++) { acc += rows[y]; if (y >= win) acc -= rows[y - win]; sm[y] = acc / Math.min(y + 1, win); }
+    var peak = 0, py = 0;
+    for (y = 0; y < h; y++) if (sm[y] > peak) { peak = sm[y]; py = y; }
+    if (peak < w / 200) return null;                       // 幾乎沒有文字邊緣
+    var lim = peak * 0.25, y0 = py, y1 = py;
+    while (y0 > 0 && sm[y0 - 1] > lim) y0--;
+    while (y1 < h - 1 && sm[y1 + 1] > lim) y1++;
+    y0 -= win; var pad = (y1 - y0) * 0.35;                  // 平滑視窗造成的位移＋上下留白
+    y0 = Math.max(0, Math.round(y0 - pad)); y1 = Math.min(h, Math.round(y1 + pad));
+    if (y1 - y0 < h * 0.06 || y1 - y0 > h * 0.7) return null;
+    return { y: y0, h: y1 - y0 };
   }
   // 裁切：OCR 先只看「店名區塊」＝影像上方約 1/3（招牌、收據抬頭通常在上方）；辨識不出再放寬到整張
   var TOP_CROP = 0.34;
@@ -647,9 +677,9 @@
 
   /* ---------- 電子發票 QR code（優先於 OCR） ----------
      1) 瀏覽器內建 BarcodeDetector（支援 qr_code 時）
-     2) 退回 jsQR（CDN 載入；載入失敗就略過 QR、直接 OCR）
+     2) 退回 jsQR（同網域 vendor/ 載入；載入失敗就略過 QR、直接 OCR）
      解析規則見 logic.js parseInvoiceQR：前 77 碼含賣方統編（第 46–53 碼）與總額（16 進位 8 碼）。 */
-  var JSQR_SRC = OCR_CFG.jsqrSrc || 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+  var JSQR_SRC = OCR_CFG.jsqrSrc || 'vendor/jsQR.js';
   var jsqrP = null;
   function loadJsQR() {
     if (window.jsQR) return Promise.resolve(window.jsQR);
@@ -690,50 +720,43 @@
     return jsqrScan(cv);
   }
   function scanInvoice(cv) {
-    return withTimeout(detectQR(cv), 10000).then(function (texts) { return LG.pickInvoice(texts); }).catch(function () { return null; });
+    return withTimeout(detectQR(cv), 4000).then(function (texts) { return LG.pickInvoice(texts); }).catch(function () { return null; });
   }
 
-  /* ---------- tesseract.js 載入（CDN，失敗要能退回搜尋） ---------- */
+  /* ---------- 腳本載入（jsQR 用）；辨識引擎由 ocr.js（window.KeynesOCR）負責 ---------- */
   function loadScript(src, ms, globalName) {
-    globalName = globalName || 'Tesseract';
     return new Promise(function (resolve, reject) {
       if (window[globalName]) return resolve();
       var s = document.createElement('script'), done = false;
       var timer = setTimeout(function () { if (!done) { done = true; reject(new Error('timeout')); } }, ms);
-      s.src = src; s.async = true; s.crossOrigin = 'anonymous';
+      s.src = src; s.async = true;
       s.onload = function () { if (done) return; done = true; clearTimeout(timer); window[globalName] ? resolve() : reject(new Error('no-global')); };
       s.onerror = function () { if (done) return; done = true; clearTimeout(timer); reject(new Error('load')); };
       document.head.appendChild(s);
     });
   }
-  function withTimeout(p, ms) {
+  function withTimeout(p, ms, kind) {
     return new Promise(function (resolve, reject) {
-      var t = setTimeout(function () { reject(new Error('timeout')); }, ms);
+      var t = setTimeout(function () { var e = new Error(kind || 'timeout'); e.kind = kind || 'timeout'; reject(e); }, ms);
       p.then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
     });
   }
-  // 同一時間只載入一次；開頁後就在背景預先載入，拍照時通常已備妥
-  function getWorker() {
-    if (ocrWorker) return Promise.resolve(ocrWorker);
-    if (workerP) return workerP;
-    workerP = loadScript(TESS_SRC, 20000).then(function () {
-      var opts = { logger: function (m) { if (ocrProgress) ocrProgress(m); }, errorHandler: function () {} };
-      ['workerPath', 'corePath', 'langPath'].forEach(function (k) { if (OCR_CFG[k]) opts[k] = OCR_CFG[k]; });
-      return withTimeout(window.Tesseract.createWorker('chi_tra+eng', 1, opts), 120000);
-    }).then(function (w) { ocrWorker = w; return w; }, function (e) { workerP = null; throw e; });
-    return workerP;
-  }
-  function preloadOcr() {
+  // 背景預先載入辨識引擎：開頁閒置時（省流量／2G 不自動預載）、或使用者一按「拍照掃描」就開始（force）
+  var UNSUP_MSG = '此預覽環境不支援拍照辨識，請直接輸入店名';
+  function preloadOcr(force) {
+    if (!OCR) return;
+    OCR.probe().then(function (reason) { if (reason) showOcrWarn(); });
     var c = navigator.connection;
-    if (ocrWorker || workerP || (c && (c.saveData || /2g/.test(c.effectiveType || '')))) return;
-    getWorker().catch(function () { /* 背景預載失敗不打擾，拍照時再試 */ });
+    if (OCR.isReady() || OCR.isLoading() || (force !== true && c && (c.saveData || /2g/.test(c.effectiveType || '')))) return;
+    OCR.load().catch(function () { /* 背景預載失敗不打擾，拍照時再試 */ });
+  }
+  // 環境不支援（Artifact／沙盒預覽、CSP 擋 WebAssembly、離線且沒快取）：首頁拍照按鈕下方直接提示
+  function showOcrWarn() {
+    var w = $('#ocr-warn'); if (!w || !w.hidden) return;
+    w.textContent = UNSUP_MSG + '（貼網址、選類別也可以）。';
+    w.hidden = false;
   }
 
-  var STATUS = {
-    'loading tesseract core': '載入辨識引擎', 'initializing tesseract': '啟動辨識引擎', 'initialized tesseract': '啟動辨識引擎',
-    'loading language traineddata': '下載中文字庫', 'loading language traineddata (from cache)': '讀取中文字庫',
-    'initializing api': '準備辨識', 'initialized api': '準備辨識', 'recognizing text': '辨識文字中'
-  };
   function renderOcr(thumb) {
     show('ocr', stageBar('取消') + '<div class="ocr-view"><div class="ocr-img"><img src="' + thumb + '" alt="你上傳的照片"><span class="scan" aria-hidden="true"></span></div>' +
       '<p class="ocr-status" id="ocr-status">準備圖片…</p><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-labelledby="ocr-status"><span id="ocr-bar"></span></div>' +
@@ -744,8 +767,8 @@
     if (s && text) s.textContent = text;
     if (e) {
       var sec = Math.round((Date.now() - ocrStart) / 1000);
-      e.textContent = ocrWorker ? '辨識通常 3–10 秒' + (sec > 2 ? '，已 ' + sec + ' 秒' : '') :
-        '首次使用需下載辨識元件約 8MB：4G／Wi-Fi 約 10–30 秒，之後幾乎即時' + (sec > 2 ? '（已 ' + sec + ' 秒）' : '');
+      e.textContent = OCR && OCR.isReady() ? '辨識通常 3–10 秒' + (sec > 2 ? '，已 ' + sec + ' 秒' : '') :
+        (OCR && OCR.wasCached() ? '讀取辨識元件中' : '首次使用需下載辨識元件約 5.5MB：4G／Wi-Fi 約 5–20 秒，之後幾乎即時') + (sec > 2 ? '（已 ' + sec + ' 秒）' : '');
     }
     if (b && pct != null) { b.style.width = Math.round(pct) + '%'; b.parentNode.setAttribute('aria-valuenow', Math.round(pct)); }
   }
@@ -755,31 +778,46 @@
     var job = ++quick.job;
     if (quick.thumb) { try { URL.revokeObjectURL(quick.thumb); } catch (e) { /* ignore */ } }
     var alive = function () { return job === quick.job; };
-    var pass = 0, passes = 1;
+    var pass = 0, passes = 1, partial = [];
     var prep = null, qrInv = null, qrMiss = false;
+    var probeP = OCR ? OCR.probe() : Promise.resolve('no-ocr');   // 與 QR 掃描同時檢查環境（< 1 秒）
+    if (OCR && !OCR.isReady()) preloadOcr(true);                   // 不等 QR：引擎同時在背景載入
     quick.flash = '';
     if (quick.amountFrom === 'qr') { quick.amount = null; quick.amountFrom = null; }   // 上一張發票帶入的金額不沿用
     // OCR：先辨識上方店名區（主要極性）→ 整張（主要極性）→ 整張（反相）；任一次高信心即停止
     function runOcr() {
-      ocrProgress = function (m) {
-        if (!alive()) return;
-        var label = STATUS[m.status] || '處理中';
-        if (m.status === 'recognizing text') {
-          setProgress(label + (pass === 1 ? '（店名區）' : '（整張，第 ' + pass + ' 次）') + ' ' + Math.round((m.progress || 0) * 100) + '%',
-            40 + 60 * ((pass - 1 + (m.progress || 0)) / passes));
-        } else setProgress(label + '…', 5 + 35 * (m.progress || 0));
-      };
-      setProgress(ocrWorker ? '辨識店名中…' : '載入辨識引擎…', ocrWorker ? 40 : 3);
-      return getWorker().catch(function (e) { e.kind = 'load'; throw e; }).then(function (w) {
-        if (!alive()) return;
+      return probeP.then(function (reason) {
+        if (reason) { var e0 = new Error('unsupported ' + reason); e0.kind = 'unsupported'; throw e0; }
+        return runOcr2();
+      });
+    }
+    function runOcr2() {
+      var off = OCR.onProgress(function (p) {
+        if (!alive() || OCR.isReady()) return;
+        if (p.text) setProgress(p.text, 3 + 37 * (p.pct || 0) / 100);
+      });
+      setProgress(OCR.isReady() ? '辨識店名中…' : '載入辨識引擎…', OCR.isReady() ? 40 : 3);
+      // 使用者最多等引擎 ENGINE_WAIT_MS；逾時後引擎仍在背景繼續載入，下次拍照可直接用
+      // 15 秒從使用者選好照片起算（引擎多半在按下「拍照掃描」時就開始載入了）
+      return withTimeout(OCR.load(), Math.max(500, ENGINE_WAIT_MS - (Date.now() - ocrStart)), 'engine-timeout').then(function (r) { off(); return r; }, function (e) { off(); throw e; }).then(function () {
+        if (!alive()) return null;
         var main = prep.dark ? prep.inverted : prep.normal, alt = prep.dark ? prep.normal : prep.inverted;
-        var order = [cropTop(main), main, alt];
-        var texts = [];
+        // 回合：最大文字區塊（若不在上方）→ 上方店名區 → 整張 → 整張反相；任一回合高信心就停
+        var order = [], labels = [], bd = prep.band;
+        if (bd && bd.y + bd.h / 2 > main.height * TOP_CROP) { order.push(crop(main, 0, bd.y, main.width, bd.h)); labels.push('（文字區塊）'); }
+        order.push(cropTop(main)); labels.push('（店名區）');
+        order.push(main, alt); labels.push('（整張）', '（整張反相）');
+        var texts = partial;
         function run(i) {
           pass = i + 1; passes = Math.max(passes, i + 1);
-          return w.recognize(order[i]).then(function (res) {
+          return OCR.recognize(order[i], function (pr) {
+            if (!alive()) return;
+            setProgress('辨識文字中' + labels[i] + ' ' + Math.round(pr * 100) + '%', 40 + 60 * ((pass - 1 + pr) / passes));
+          }).then(function (res) {
             texts.push(res.data.text || '');
-            return API.matchText(i === 0 ? texts[0] : texts.slice(1).join('\n'));
+            return API.matchText(texts[i]).then(function (one) {
+              return one.confident || i === 0 ? one : API.matchText(texts.join('\n'));
+            });
           }).then(function (mt) {
             if (!alive()) return null;
             if (mt.confident || i === order.length - 1) return { text: texts.join('\n'), match: mt, pass: pass };
@@ -787,7 +825,11 @@
             return run(i + 1);
           });
         }
-        return run(0);
+        // 辨識（所有回合合計）最多 RECOG_MS；逾時就中止 worker 並在背景重建
+        return withTimeout(run(0), RECOG_MS, 'recog-timeout').catch(function (e) {
+          if (e && e.kind === 'recog-timeout') OCR.reset(true);
+          throw e;
+        });
       });
     }
     Promise.all([loadImage(file), readOrientation(file)]).then(function (r) {
@@ -832,11 +874,22 @@
         renderPick({ title: '讀不到這張圖片', msg: '這個圖片格式無法在瀏覽器開啟（例如部分 HEIC）。請改用 JPG／PNG，或直接輸入店名。' });
         return;
       }
-      ocrWorker = null;
-      renderPick({
-        title: '暫時無法辨識照片',
-        msg: (e && e.kind === 'load' ? '文字辨識元件載入失敗（可能離線或網路阻擋了 cdn.jsdelivr.net）。' : '辨識時發生問題。') + '請直接輸入店名，一樣能給你答案。',
-        thumb: quick.thumb
+      var k = e && e.kind;
+      if (k === 'unsupported') {
+        showOcrWarn();
+        renderPick({ title: '此預覽環境不支援拍照辨識', msg: UNSUP_MSG + '，一樣能給你答案。', thumb: quick.thumb, cands: M.popular.slice(0, 6), candTitle: '常見店家', focus: true });
+        return;
+      }
+      var why = k === 'engine-timeout' ? '辨識元件 ' + Math.round(ENGINE_WAIT_MS / 1000) + ' 秒內沒載入完成（會在背景繼續下載，稍後再拍一次通常就好）。' :
+        k === 'recog-timeout' ? '這張照片辨識超過 ' + Math.round(RECOG_MS / 1000) + ' 秒，先停下來。' :
+        (k === 'load' || k === 'init' || k === 'timeout') ? '文字辨識元件載入失敗（可能離線或網路不穩）。' : '辨識時發生問題。';
+      // 逾時也給「最像的候選」：已辨識到的部分文字先比對；沒有就列常見店家
+      var txt = partial.join('\n');
+      (txt.replace(/\s/g, '').length > 1 ? API.matchText(txt) : Promise.resolve(null)).then(function (mt) {
+        if (!alive()) return;
+        var list = mt && mt.list.length ? mt.list.slice(0, 5) : M.popular.slice(0, 6);
+        renderPick({ title: '找不到？直接輸入店名', msg: why + '先從下面挑，或直接輸入店名，一樣能給你答案。', thumb: quick.thumb,
+          cands: list, candTitle: mt && mt.list.length ? '照片裡最像的店家' : '常見店家', text: txt, focus: true });
       });
     });
   }
@@ -909,6 +962,7 @@
     // 背景預載辨識元件：頁面閒置時、或手指／滑鼠靠近拍照按鈕時
     document.querySelectorAll('label[for^="file-"]').forEach(function (l) {
       ['pointerenter', 'touchstart', 'focus'].forEach(function (ev) { l.addEventListener(ev, preloadOcr, { passive: true }); });
+      l.addEventListener('click', function () { preloadOcr(true); });   // 一按就開始載入，不等選完照片
     });
     (window.requestIdleCallback || function (f) { setTimeout(f, 1500); })(preloadOcr, { timeout: 3000 });
     $('#sheet-done').addEventListener('click', closeSheet);
