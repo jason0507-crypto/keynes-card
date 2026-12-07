@@ -211,6 +211,7 @@
   // 辨識逾時：worker 還在算、無法中斷 → terminate 後在背景重建（語言檔已在 IndexedDB，約 1–2 秒）
   function reset(rebuild) {
     var w = worker; worker = null; raw = null; jobCb = null;
+    loadP = null;   // 不清掉的話 load() 會一直回傳已 terminate 的舊 worker，之後拍照都失敗
     if (w) { try { w.terminate(); } catch (e) { /* ignore */ } }
     if (rebuild) setTimeout(function () { load().catch(function () { /* 下次拍照再試 */ }); }, 50);
   }
