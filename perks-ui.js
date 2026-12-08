@@ -188,6 +188,39 @@
       src((p.sourceUrls || [])[0]) + '</article>';
   }
   function progMine(p, own, b) { return tiersFor(p, b).some(function (t) { return mine(t, own).length; }); }
+
+  /* v5：停車場品牌官方場站資料（data/parking-uspace.js、data/parking-dudu.js），兩個品牌分開列 */
+  var BRANDS = [window.USPACE_DATA, window.DUDU_DATA].filter(Boolean);
+  function brandOffer(o, b, own) {
+    var m = (o.cards || []).filter(function (i) { return own.indexOf(i) !== -1; });
+    var nSvc = o.needService ? (b.stations || []).filter(function (s) { return (s.services || []).indexOf(o.needService) !== -1; }).length : 0;
+    var per = period(o);
+    return '<li class="pk-tier pb-offer' + (m.length ? ' is-mine' : '') + '">' +
+      (o.headline ? '<p class="pb-head">' + esc(o.headline) + '</p>' : '') +
+      (m.length ? '<span class="pk-mine">你的卡：' + esc(m.map(function (i) { return CARD[i].name; }).join('、')) + '</span>' : '') +
+      '<p class="pk-cards">' + esc(o.bank) + (o.cardLabel ? '・' + esc(o.cardLabel) : '') + '</p>' +
+      (o.perk ? '<p class="pk-benefit">' + esc(o.perk) + '</p>' : '') +
+      ((o.conditions || []).length ? '<p class="pk-need">條件：' + esc(o.conditions.join('；')) + '</p>' : '') +
+      (o.scope ? '<p class="pk-need">適用：' + esc(o.scope) + '</p>' : '') +
+      (nSvc ? '<p class="pk-need">適用場站：官網標示「' + esc(o.needService) + '」的 ' + nSvc + ' 站</p>' : '') +
+      (per ? '<p class="pk-need">期間：' + esc(per) + '</p>' : '') + src(o.sourceUrl) + '</li>';
+  }
+  function brandsHTML(own) {
+    if (!BRANDS.length) return '';
+    return '<div class="pb-wrap">' + BRANDS.map(function (b) {
+      var offs = (b.offers || []).filter(live).slice().sort(function (x, y) {
+        return (y.cards || []).some(function (i) { return own.indexOf(i) !== -1; }) - (x.cards || []).some(function (i) { return own.indexOf(i) !== -1; });
+      });
+      var nm = offs.filter(function (o) { return (o.cards || []).some(function (i) { return own.indexOf(i) !== -1; }); }).length;
+      var st = b.stations || [], wc = st.filter(function (s) { return s.lat != null && s.lng != null; }).length;
+      return '<details class="pk-group pb-brand"' + (nm ? ' open' : '') + '><summary><span class="pk-gname"><span class="tag tag-brand tag-' + (b.brand === '嘟嘟房' ? 'dudu' : 'uspace') + '">' + esc(b.brand) + '</span> ' +
+        esc(b.brandFull || b.brand) + ' 官方場站</span><span class="pk-gmeta">' + st.length + ' 站・' + offs.length + ' 個信用卡優惠' + (nm ? '・<b>你的卡可用 ' + nm + '</b>' : '') + '</span></summary>' +
+        '<div class="pb-body"><p class="pk-lots">營運：' + esc(b.operator) + '。收錄 ' + st.length + ' 站（' + wc + ' 站有官方座標）。官方資料・查核日 ' + esc(b.verifiedAt) + '。' +
+        src(b.listSource, '場站清單：' + host(b.listSource)) + '</p>' +
+        (offs.length ? '<ul class="pk-tiers">' + offs.map(function (o) { return brandOffer(o, b, own); }).join('') + '</ul>' : '') +
+        '<a class="btn btn-outline btn-sm pb-go" href="#nearby">到「附近優惠」看離你最近的場站</a></div></details>';
+    }).join('') + '</div>';
+  }
   function match(p, q) {
     if (!q) return true;
     var s = [p.bank, p.title].concat(p.conditions || [], (p.lots || []).map(function (l) { return l.name + (l.airport || ''); }), (p.cards || []).map(function (t) { return t.label + t.detail; })).join(' ').toLowerCase();
@@ -204,6 +237,7 @@
       '<input type="search" class="pk-q" id="pk-q" placeholder="搜尋停車場、機場、商場或銀行" value="' + esc(ui.q) + '" aria-label="搜尋停車優惠"></div>');
     h.push('<p class="pk-sum">' + (own.length ? '你設定的 ' + own.length + ' 張卡中，可確認適用的停車方案共 <b>' + mineN + '</b> 個（標示「你的卡」）。' :
       '設定你的卡後，會把你能用的停車方案排在最前面。<button type="button" class="linkish" data-open-cards>設定我的卡</button>') + '</p>');
+    if (ui.ptype === 'city' && !ui.q) h.push('<h3 class="ans-sub">停車場品牌（官方場站資料）</h3>' + brandsHTML(own) + '<h3 class="ans-sub">各銀行市區停車方案</h3>');
     if (!progs.length) { h.push('<p class="notice">找不到符合的停車優惠。</p>'); return h.join(''); }
     if (ui.ptype === 'city') {
       var groups = {};

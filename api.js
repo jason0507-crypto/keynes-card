@@ -60,22 +60,65 @@
     return { merchant: null, host: host, how: null };
   }
 
+  /* ---- v5 附近優惠：官方地點資料（data/nearby.js）＋停車品牌場站（data/parking-uspace.js、data/parking-dudu.js） ----
+     每個地點帶 offers（銀行／商家官方優惠原文）；只有「使用者持有的卡」在 offers.cards 內才算有優惠。
+     沒有座標的地點：用地址中的縣市＋行政區中心（場站官方座標平均）估算距離，只用來排序，不畫在地圖上。 */
+  var BRANDS = [window.USPACE_DATA, window.DUDU_DATA].filter(Boolean);
+  var NEAR_ITEMS = null, DIST_BY = {};
+  (NEAR.districts || []).forEach(function (d) { DIST_BY[d.city + d.district] = d; });
+  function offerById(x) { return typeof x === 'string' ? (NEAR.offers || {})[x] : x; }
+  function offerLive(o) { return o && (!o.end || o.end >= TODAY) && (!o.start || o.start <= TODAY); }
+  function allNearItems() {
+    if (NEAR_ITEMS) return NEAR_ITEMS;
+    NEAR_ITEMS = (NEAR.items || []).map(function (it) {
+      var o = Object.assign({}, it); o.offers = (it.offers || []).map(offerById).filter(Boolean); return o;
+    });
+    BRANDS.forEach(function (b) {
+      (b.stations || []).forEach(function (s) {
+        var offs = (b.offers || []).filter(function (o) { return !o.needService || (s.services || []).indexOf(o.needService) !== -1; });
+        NEAR_ITEMS.push(Object.assign({}, s, { type: 'parking', brand: b.brand, brandSite: b.site, verifiedAt: b.verifiedAt, offers: offs,
+          cards: offs.reduce(function (a, o) { return a.concat(o.cards); }, []) }));
+      });
+    });
+    return NEAR_ITEMS;
+  }
+  function approxPos(addr) {
+    var a = String(addr || '').replace(/^\d{3,6}/, '').replace(/臺/g, '台');
+    var m = /^(.{2}[市縣])(.{1,3}?區|.{1,3}?[鄉鎮市])/.exec(a);
+    return m && (DIST_BY[m[1] + m[2]] || null);
+  }
+  function nearbyV5(owned, pos, type) {
+    var mine = [], others = [], hidden = 0;
+    allNearItems().forEach(function (it) {
+      if (it.type !== type) return;
+      var offs = it.offers.filter(function (o) { return offerLive(o) && o.cards.some(function (id) { return owned.indexOf(id) !== -1; }); });
+      var d = null, approx = false;
+      if (pos) {
+        if (L.hasCoord(it)) d = L.haversineKm(pos, it);
+        else { var ap = approxPos(it.address); if (ap) { d = L.haversineKm(pos, ap); approx = true; } }
+      }
+      var row = { item: it, distanceKm: d, approx: approx, offers: offs,
+        myCards: [], myCardNames: [] };
+      offs.forEach(function (o) { o.cards.forEach(function (id) { if (owned.indexOf(id) !== -1 && row.myCards.indexOf(id) === -1) { row.myCards.push(id); row.myCardNames.push(CARD_BY_ID[id].name); } }); });
+      if (offs.length) mine.push(row);
+      else if (it.brand) others.push(row);      // 停車品牌場站：你的卡沒有優惠 → 淡色顯示（地圖＋清單另區）
+      else hidden++;
+    });
+    function byDist(a, b) {
+      if (a.distanceKm == null && b.distanceKm == null) return 0;
+      if (a.distanceKm == null) return 1; if (b.distanceKm == null) return -1;
+      return a.distanceKm - b.distanceKm;
+    }
+    mine.sort(byDist); others.sort(byDist);
+    var N = type === 'parking' ? 10 : 12;
+    return { results: mine.slice(0, N), total: mine.length, others: others.slice(0, 10), othersTotal: others.length, hiddenCount: hidden };
+  }
+
   function nearbyLocal(opts) {
     var owned = (opts.owned || []).filter(function (id) { return CARD_BY_ID[id]; });
     var types = opts.types || [];
-    var res = L.nearbyQuery(NEAR.items, { owned: owned, pos: opts.pos, types: types, programsById: PROG_BY_ID, cardsById: CARD_BY_ID });
-    var hiddenN = L.nearbyQuery(NEAR.items, { owned: owned, types: types, programsById: PROG_BY_ID, cardsById: CARD_BY_ID, includeAll: true }).length - res.length;
-    res.forEach(function (r) {
-      // 對應到使用者可用的權益方案（附官網連結）
-      r.programs = (r.item.cards || []).map(function (x) { return PROG_BY_ID[x]; }).filter(function (p) {
-        return p && live(p) && (p.cards || []).some(function (t) { return (t.ids || []).some(function (id) { return owned.indexOf(id) !== -1; }); });
-      }).map(function (p) {
-        var lots = (p.lots || []).filter(function (l) { return !r.item.airport || l.airport === r.item.airport; }).map(function (l) { return l.name; });
-        return { id: p.id, bank: p.bank, title: p.title, url: (p.sourceUrls || [])[0], end: p.end || '', lots: lots };
-      });
-      r.myCardNames = r.myCards.map(function (id) { return CARD_BY_ID[id].name; });
-    });
-    res = res.filter(function (r) { return r.programs.length || (r.item.cards || []).some(function (x) { return CARD_BY_ID[x]; }); });
+    var v5 = types.length === 1 && types[0] !== 'miles' ? nearbyV5(owned, opts.pos, types[0]) : { results: [], total: 0, others: [], othersTotal: 0, hiddenCount: 0 };
+    var res = v5.results, hiddenN = v5.hiddenCount;
     // 該類型「你的卡可用、但沒有固定地點」的全部權益（來自 data/perks.js）
     var perkTypes = types.filter(function (t) { return t !== 'miles'; });
     var perks = PERKS.programs.filter(function (p) {
@@ -94,7 +137,7 @@
       });
       return { id: c.id, name: c.name, bank: c.bank, best: best ? { perMile: best.perMile, label: best.label || '' } : null, url: (c.sourceUrls || [])[0] };
     });
-    return { results: res, perks: perks, miles: miles, hiddenCount: Math.max(0, hiddenN) };
+    return { results: res, total: v5.total, others: v5.others, othersTotal: v5.othersTotal, perks: perks, miles: miles, hiddenCount: Math.max(0, hiddenN) };
   }
 
   var LocalBackend = {
@@ -131,10 +174,20 @@
       if (!r.ok) { store(LS.plan, r.plan); return ok({ ok: false, reason: r.reason, plan: r.plan, remaining: 0 }); }
       store(LS.plan, r.plan);
       var data = nearbyLocal(o || {});
-      data.ok = true; data.plan = r.plan; data.remaining = r.remaining; data.isSample = true;
+      data.ok = true; data.plan = r.plan; data.remaining = r.remaining; data.isSample = false; data.verifiedAt = NEAR.verifiedAt || '';
       return ok(data);
     },
     landmarks: function () { return ok(NEAR.landmarks || []); },
+    districts: function () { return ok(NEAR.districts || []); },
+    // 停車品牌（USPACE／嘟嘟房）摘要：「哪裡可以停車」分頁用（不扣次數）
+    parkingBrands: function () {
+      return ok(BRANDS.map(function (b) {
+        return { brand: b.brand, brandFull: b.brandFull || b.brand, operator: b.operator, site: b.site, listSource: b.listSource, partnerSource: b.partnerSource,
+          verifiedAt: b.verifiedAt, note: b.note, offers: (b.offers || []).filter(offerLive),
+          stations: (b.stations || []).length, withCoord: (b.stations || []).filter(function (s) { return L.hasCoord(s); }).length,
+          services: (b.stations || []).reduce(function (a, s) { (s.services || []).forEach(function (x) { a[x] = (a[x] || 0) + 1; }); return a; }, {}) };
+      }));
+    },
 
     /* ---- 方案（模擬，金流之後再接） ---- */
     getPlan: function () {
@@ -196,6 +249,8 @@
       hotCards: function () { return get('/v1/cards/hot'); },
       nearby: function (o) { return post('/v1/nearby', o); },               // 後端扣次數＋頻率限制
       landmarks: function () { return get('/v1/landmarks'); },
+      districts: function () { return get('/v1/districts'); },
+      parkingBrands: function () { return get('/v1/parking-brands'); },
       getPlan: function () { return get('/v1/plan'); },
       setTier: function () { return Promise.reject(new Error('正式版由金流回呼變更方案')); },   // 月費 NT$100 訂閱由金流回呼開通
       getPoints: function () { return get('/v1/points'); },

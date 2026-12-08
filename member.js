@@ -68,12 +68,21 @@
     h.push('<div class="nb-loc"><button type="button" class="btn btn-outline btn-sm" data-nb="geo">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>使用我的位置</button>' +
       '<select id="nb-landmark" aria-label="或選擇地標"><option value="">或選擇地標</option></select>' +
+      '<select id="nb-district" aria-label="或選擇縣市區"><option value="">或選縣市區</option></select>' +
       '<span class="nb-loc-text" id="nb-loc-text">' + (nb.pos ? '位置：' + esc(nb.posLabel) : '尚未取得位置（沒有位置也能查，但不會依距離排序）') + '</span></div>');
     h.push('<button type="button" class="btn btn-primary nb-go" data-nb="search">查詢附近' + esc(TYPE_LABEL[nb.type]) + '優惠（扣 1 次）</button>');
     h.push('<div id="nb-result" aria-live="polite"></div>');
     return h.join('');
   }
+  // 附近優惠官方資料（data/nearby.js v5）沒有載入時：整區顯示「資料整理中」，不顯示方案與查詢
+  var NEAR_READY = !!(window.NEARBY_DATA && window.NEARBY_DATA.offers);
   function renderNearby() {
+    if (!NEAR_READY) {
+      nbRoot.innerHTML = '<div class="lock"><div class="lock-head"><span class="lock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></svg></span>' +
+        '<div><b>附近優惠資料整理中</b><small>停車場、餐廳、飯店、高鐵與機場的官方地點資料正在整理，暫時無法查詢。「結帳刷哪張最划算」與「卡片權益」照常可用。</small></div></div></div>';
+      destroyMap();
+      return Promise.resolve();
+    }
     return API.getPlan().then(function (p) {
       if (!p.paid) { nbRoot.innerHTML = lockHTML(p); destroyMap(); return; }
       nbRoot.innerHTML = paidHTML(p);
@@ -82,6 +91,17 @@
         sel.innerHTML += ls.map(function (l) { return '<option value="' + esc(l.id) + '">' + esc(l.name) + '</option>'; }).join('');
         sel._lm = ls;
         if (nb.landmark) sel.value = nb.landmark;
+      });
+      // 拒絕定位時的備案：選縣市／行政區（中心點＝該區官方場站座標平均，資料見 data/nearby.js districts）
+      API.districts().then(function (ds) {
+        var sel = $('#nb-district'); if (!sel) return;
+        var by = {}, order = [];
+        ds.forEach(function (d, i) { if (!by[d.city]) { by[d.city] = []; order.push(d.city); } by[d.city].push(i); });
+        sel.innerHTML += order.map(function (c) {
+          return '<optgroup label="' + esc(c) + '">' + by[c].map(function (i) { return '<option value="' + i + '">' + esc(c + ds[i].district) + '</option>'; }).join('') + '</optgroup>';
+        }).join('');
+        sel._ds = ds;
+        if (nb.district) sel.value = nb.district;
       });
       if (nb.quotaOut) drawQuotaOut(p);
       else if (nb.result) drawResult(nb.result);
@@ -93,32 +113,95 @@
     el.innerHTML = '<div class="quota-out" role="status"><b>本月次數已用完，下個月 1 日重置</b>' +
       '<p>本月 ' + cfg.monthlyQuota + ' 次「附近優惠」查詢都用過了。「結帳刷哪張最划算」仍然免費、不限次數。</p></div>';
   }
-  function distText(d) { return d == null ? '無固定座標' : d < 1 ? Math.round(d * 1000) + ' 公尺' : (Math.round(d * 10) / 10) + ' 公里'; }
+  function distText(d, approx) { return d == null ? '' : (approx ? '約 ' : '') + (d < 1 ? Math.round(d * 1000) + ' 公尺' : (Math.round(d * 10) / 10) + ' 公里'); }
+  // 一句話重點：地點的 headline（官方原文擷取），否則取第一筆有 headline 的優惠；都沒有就省略
+  function headOf(x) {
+    if (x.item.headline) return x.item.headline;
+    var o = (x.offers || []).filter(function (o) { return o.headline; })[0];
+    return o ? o.headline : '';
+  }
+  /* Google 地圖（不用 API key）：先顯示按鈕，按「顯示地圖」才嵌入 iframe，避免一次載入幾十個 */
+  function gQuery(it) { return [placeName(it), it.address].filter(Boolean).join(' '); }
+  function gmapHTML(it) {
+    var q = encodeURIComponent(gQuery(it));
+    return '<div class="gmap" data-q="' + esc(q) + '" data-title="' + esc(placeName(it)) + '">' +
+      '<div class="gmap-btns"><button type="button" class="btn btn-outline btn-sm" data-gmap aria-expanded="false">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>顯示地圖</button>' +
+      '<a class="btn btn-outline btn-sm" href="https://www.google.com/maps/search/?api=1&amp;query=' + esc(q) + '" target="_blank" rel="noopener">在 Google 地圖開啟</a>' +
+      '<a class="btn btn-outline btn-sm" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + esc(q) + '" target="_blank" rel="noopener">導航</a></div></div>';
+  }
+  function toggleGmap(btn) {
+    var box = btn.closest('.gmap'); if (!box) return;
+    var fr = box.querySelector('iframe');
+    if (fr) { fr.remove(); btn.setAttribute('aria-expanded', 'false'); btn.lastChild.textContent = '顯示地圖'; return; }
+    fr = document.createElement('iframe');
+    fr.className = 'gmap-frame'; fr.loading = 'lazy'; fr.referrerPolicy = 'no-referrer-when-downgrade';
+    fr.title = (box.getAttribute('data-title') || '地點') + '的 Google 地圖';
+    fr.src = 'https://www.google.com/maps?q=' + box.getAttribute('data-q') + '&output=embed';
+    box.appendChild(fr);
+    btn.setAttribute('aria-expanded', 'true'); btn.lastChild.textContent = '隱藏地圖';
+  }
+  function period(o) {
+    if (!o.start && !o.end) return '';
+    return '（' + (o.start ? o.start.replace(/-/g, '/') : '即日') + ' 起' + (o.end ? '至 ' + o.end.replace(/-/g, '/') : '') + '）';
+  }
+  // 一筆官方優惠（銀行／商家原文）
+  function offerHTML(o) {
+    return '<li><b>' + esc(o.bank + '・' + (o.title || o.headline || '')) + '</b>' + esc(period(o)) +
+      (o.cardLabel ? '<small>適用卡別：' + esc(o.cardLabel) + '</small>' : '') +
+      (o.perk ? '<span>' + esc(o.perk) + '</span>' : '') +
+      ((o.conditions || []).length ? '<small>條件：' + esc(o.conditions.join('；')) + '</small>' : '') +
+      (o.sourceUrl ? '<a href="' + esc(o.sourceUrl) + '" target="_blank" rel="noopener">官方說明：' + esc(host(o.sourceUrl)) + '</a>' : '') + '</li>';
+  }
+  function placeName(it) { return it.brand && String(it.name).indexOf(it.brand) !== 0 ? it.brand + '・' + it.name : it.name; }
+  function placeMeta(it) {
+    return (it.address ? '<p class="nb-addr">' + esc(it.address) + '</p>' : '') +
+      (it.hours ? '<p class="nb-addr">營業：' + esc(it.hours) + '</p>' : '') +
+      (it.fee ? '<p class="nb-addr">' + esc(it.fee) + '</p>' : '') +
+      '<p class="nb-src">' + (it.sourceUrl ? '<a href="' + esc(it.sourceUrl) + '" target="_blank" rel="noopener">地點資料：' + esc(host(it.sourceUrl)) + '</a>' : '') +
+      (it.verifiedAt ? '<span>官方資料・查核日 ' + esc(it.verifiedAt) + '</span>' : '') + '</p>' + gmapHTML(it);
+  }
+  function placeTags(it, x) {
+    return '<div class="nb-tags">' + (it.brand ? '<span class="tag tag-brand tag-' + (it.brand === '嘟嘟房' ? 'dudu' : 'uspace') + '">' + esc(it.brand) + '</span>' : '') +
+      '<span class="tag">' + esc(TYPE_LABEL[it.type] || it.type) + '</span>' +
+      (x.approx ? '<span class="tag">距離依行政區估算</span>' : '') +
+      (!LG.hasCoord(it) ? '<span class="tag">地圖依地址搜尋</span>' : '') + '</div>';
+  }
   function drawResult(r) {
     var el = $('#nb-result'); if (!el) return;
-    var h = [], n = r.results.length;
-    var located = r.results.filter(function (x) { return x.distanceKm != null || LG.hasCoord(x.item); });
-    h.push('<p class="nb-sum">' + (nb.type === 'miles' ? '你持有的哩程卡' : '依你的 ' + owned().length + ' 張卡，附近有 <b>' + n + '</b> 筆' + esc(TYPE_LABEL[nb.type]) + '優惠') +
-      '　<span class="tag tag-sample">範例資料</span>　本月剩 ' + fmt(r.remaining) + ' 次</p>');
+    var h = [], n = r.results.length, others = r.others || [];
+    var mapRows = r.results.concat(others).filter(function (x) { return LG.hasCoord(x.item); });
+    h.push('<p class="nb-sum">' + (nb.type === 'miles' ? '你持有的哩程卡' : '依你的 ' + owned().length + ' 張卡，' + (nb.pos ? '附近' : '全台') + '有 <b>' + fmt(r.total || n) + '</b> 處' + esc(TYPE_LABEL[nb.type]) + '可用優惠' +
+      ((r.total || n) > n ? '（列出' + (nb.pos ? '最近的 ' : '前 ') + n + ' 處）' : '')) + '　本月剩 ' + fmt(r.remaining) + ' 次</p>');
     if (nb.type !== 'miles') {
-      if (located.length) h.push('<div class="nb-map" id="nb-map" role="img" aria-label="附近優惠地圖"></div><p class="muted small nb-map-note" id="nb-map-note">地圖：© OpenStreetMap 貢獻者。座標僅為公開地標的近似位置。</p>');
+      var noCoord = r.results.filter(function (x) { return !LG.hasCoord(x.item); }).length;
+      if (mapRows.length) h.push('<div class="nb-map" id="nb-map" role="img" aria-label="附近優惠地圖"></div>' +
+        '<div class="nb-legend" aria-label="圖例"><span><i class="lg-dot lg-mine"></i>你的卡有優惠</span>' +
+        (others.length ? '<span><i class="lg-dot lg-dim"></i>你的卡在此無優惠</span>' : '') +
+        (nb.pos ? '<span><i class="lg-dot lg-me"></i>你的位置</span>' : '') + '</div>' +
+        '<p class="muted small nb-map-note" id="nb-map-note">總覽地圖：© OpenStreetMap 貢獻者' +
+        (noCoord ? '。另有 ' + noCoord + ' 處沒有座標，未畫在總覽地圖，可在各卡片按「顯示地圖」以地址在 Google 地圖查看' : '') + '。</p>');
+      else if (n) h.push('<p class="muted small">這些地點沒有座標，未畫在總覽地圖；請在各卡片按「顯示地圖」以地址在 Google 地圖查看。</p>');
       if (n) {
         h.push('<ol class="nb-list">' + r.results.map(function (x) {
-          var it = x.item;
-          return '<li class="nb-item"><div class="nb-h"><b>' + esc(it.name) + '</b><span class="nb-dist">' + distText(x.distanceKm) + '</span></div>' +
-            '<div class="nb-tags">' + (it.isSample ? '<span class="tag tag-sample">範例資料</span>' : '') + '<span class="tag">' + esc(TYPE_LABEL[it.type] || it.type) + '</span></div>' +
-            '<p class="nb-perk">' + esc(it.perk) + '</p>' +
+          var it = x.item, hd = headOf(x);
+          return '<li class="nb-item">' + (hd ? '<p class="nb-headline">' + esc(hd) + '</p>' : '') +
+            '<div class="nb-h"><b>' + esc(placeName(it)) + '</b><span class="nb-dist">' + distText(x.distanceKm, x.approx) + '</span></div>' +
+            placeTags(it, x) +
             '<p class="nb-cards">你的卡：' + esc(x.myCardNames.join('、')) + '</p>' +
-            (x.programs.length ? '<ul class="nb-progs">' + x.programs.map(function (pg) {
-              return '<li><span>' + esc(pg.bank + '・' + pg.title) + (pg.end ? '（至 ' + esc(pg.end.replace(/-/g, '/')) + '）' : '') + '</span>' +
-                (pg.lots.length ? '<small>合作地點：' + esc(pg.lots.slice(0, 4).join('、')) + (pg.lots.length > 4 ? ' 等' : '') + '</small>' : '') +
-                (pg.url ? '<a href="' + esc(pg.url) + '" target="_blank" rel="noopener">官方說明：' + esc(host(pg.url)) + '</a>' : '') + '</li>';
-            }).join('') + '</ul>' : '') +
+            '<ul class="nb-progs">' + x.offers.map(offerHTML).join('') + '</ul>' + placeMeta(it) +
             '<button type="button" class="report-btn" data-report="nearby" data-ref="' + esc(it.id) + '" data-label="' + esc(it.name) + '">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg>這筆優惠不對</button></li>';
         }).join('') + '</ol>');
       } else {
-        h.push('<p class="notice">你的卡在附近資料中沒有' + esc(TYPE_LABEL[nb.type]) + '優惠' + (r.hiddenCount ? '（另有 ' + r.hiddenCount + ' 筆需要其他卡）' : '') + '。</p>');
+        h.push('<p class="notice">你的卡在收錄的地點中沒有' + esc(TYPE_LABEL[nb.type]) + '優惠' + (r.hiddenCount ? '（另有 ' + fmt(r.hiddenCount) + ' 處需要其他卡）' : '') + '。</p>');
+      }
+      if (others.length) {
+        h.push('<details class="nb-others"><summary>附近其他停車場站（你的卡沒有優惠，' + fmt(r.othersTotal || others.length) + ' 處）</summary><ol class="nb-list">' + others.map(function (x) {
+          var it = x.item;
+          return '<li class="nb-item nb-item-dim"><div class="nb-h"><b>' + esc(placeName(it)) + '</b><span class="nb-dist">' + distText(x.distanceKm, x.approx) + '</span></div>' +
+            placeTags(it, x) + '<p class="nb-none">你的卡在此無優惠</p>' + placeMeta(it) + '</li>';
+        }).join('') + '</ol></details>');
       }
       if (r.perks.length) {
         h.push('<h3 class="nb-sub">你的卡可用的' + esc(TYPE_LABEL[nb.type]) + '權益（全台，依官方公告）</h3><ul class="nb-perks">' + r.perks.map(function (pk) {
@@ -134,9 +217,9 @@
           (m.url ? '<a href="' + esc(m.url) + '" target="_blank" rel="noopener">官方說明：' + esc(host(m.url)) + '</a>' : '') + '</li>';
       }).join('') + '</ul>' : '<p class="notice">你設定的卡中沒有哩程卡。</p>');
     }
-    h.push('<p class="muted small">資料為範例，正式資料需逐筆查核；優惠條件以銀行官網公告為準。</p>');
+    h.push('<p class="muted small">地點與優惠取自銀行、商家、場站官網或政府開放資料' + (r.verifiedAt ? '，查核日 ' + esc(r.verifiedAt) : '') + '；優惠條件以官網最新公告為準。</p>');
     el.innerHTML = h.join('');
-    if (nb.type !== 'miles' && located.length) drawMap(r.results.filter(function (x) { return LG.hasCoord(x.item); }));
+    if (nb.type !== 'miles' && mapRows.length) drawMap(mapRows);
     else destroyMap();
   }
 
@@ -186,12 +269,22 @@
           (location.protocol === 'file:' ? '用 file:// 直接開檔時 OSM 常會拒絕圖磚，請改用 http(s) 網址開啟。' : ''));
       }, TILE_WAIT_MS);
       var pts = [];
-      rows.slice(0, 8).forEach(function (x, i) {
+      rows.slice(0, 30).forEach(function (x, i) {
         var ll = [x.item.lat, x.item.lng];
         // 地圖範圍：60 公里內的項目（至少最近的 1 筆）＋你的位置
         if (i === 0 || x.distanceKm == null || x.distanceKm <= 60) pts.push(ll);
-        L.circleMarker(ll, { radius: 8, color: '#002a56', weight: 2, fillColor: '#b8925a', fillOpacity: .9, className: 'nb-marker' }).addTo(map)
-          .bindPopup('<b>' + esc(x.item.name) + '</b><br>' + esc(distText(x.distanceKm)) + '<br><small>範例資料</small>');
+        var has = x.offers && x.offers.length, it = x.item, hd = has ? headOf(x) : '', dt = distText(x.distanceKm, x.approx);
+        L.circleMarker(ll, has ? { radius: 8, color: '#002a56', weight: 2, fillColor: '#b8925a', fillOpacity: .9, className: 'nb-marker' } :
+          { radius: 5, color: '#8a94a6', weight: 1, fillColor: '#cfd6e2', fillOpacity: .8, className: 'nb-marker-dim' }).addTo(map)
+          .bindPopup('<div class="nb-pop">' + (hd ? '<p class="nb-pop-hd">' + esc(hd) + '</p>' : '') +
+            '<b>' + esc(placeName(it)) + '</b>' + (dt ? '<span class="nb-pop-d">' + esc(dt) + '</span>' : '') +
+            (it.address ? '<p>' + esc(it.address) + '</p>' : '') +
+            (has ? '<p class="nb-pop-mine">你的卡：' + esc(x.myCardNames.join('、')) + '</p>' + x.offers.map(function (o) {
+              return '<p>' + esc(o.bank) + '：' + esc(o.perk || o.title || '') + esc(period(o)) + '</p>' +
+                ((o.conditions || []).length ? '<p class="nb-pop-c">條件：' + esc(o.conditions.join('；')) + '</p>' : '') +
+                (o.sourceUrl ? '<a href="' + esc(o.sourceUrl) + '" target="_blank" rel="noopener">官方說明：' + esc(host(o.sourceUrl)) + '</a>' : '');
+            }).join('') : '<p class="nb-pop-c">你的卡在此無優惠</p>') +
+            (it.verifiedAt ? '<p class="nb-pop-c">官方資料・查核日 ' + esc(it.verifiedAt) + '</p>' : '') + '</div>', { maxWidth: 280 });
       });
       if (nb.pos) {
         pts.push([nb.pos.lat, nb.pos.lng]);
@@ -220,8 +313,10 @@
       renderNearby().then(function () { var x = $('#nb-result'); if (x && x.scrollIntoView) x.scrollIntoView({ block: 'start', behavior: REDUCE ? 'auto' : 'smooth' }); });
     });
   }
-  function setPos(pos, label, lmId) {
-    nb.pos = pos; nb.posLabel = label; nb.landmark = lmId || '';
+  function setPos(pos, label, lmId, distId) {
+    nb.pos = pos; nb.posLabel = label; nb.landmark = lmId || ''; nb.district = distId || '';
+    var ls = $('#nb-landmark'); if (ls && !lmId) ls.value = '';
+    var dsel = $('#nb-district'); if (dsel && !distId) dsel.value = '';
     var t = $('#nb-loc-text'); if (t) t.textContent = '位置：' + label;
   }
   // 定位：失敗、被拒或 8 秒沒回應（file://、沙盒 iframe 常見；權限詢問視窗沒人按也會卡住）→ 自動改用「選地標」
@@ -237,7 +332,7 @@
         if (!nb.pos && sel._lm && sel._lm.length) { sel.value = sel._lm[0].id; setPos({ lat: sel._lm[0].lat, lng: sel._lm[0].lng }, sel._lm[0].name + '（地標）', sel._lm[0].id); }
         try { sel.focus(); } catch (e) { /* ignore */ }
       }
-      if (t) t.textContent = why + '已改用地標' + (nb.pos ? '：' + nb.posLabel + '，可在左邊下拉改選。' : '，請從下拉選一個。');
+      if (t) t.textContent = why + '已改用地標' + (nb.pos ? '：' + nb.posLabel + '，可用下拉改選地標或縣市區。' : '，請從下拉選地標或縣市區。');
     }
     if (!navigator.geolocation || !window.isSecureContext) {
       fallback(!navigator.geolocation ? '這個瀏覽器不支援定位，' : '這個網址不是 https，瀏覽器不允許定位，');
@@ -259,6 +354,7 @@
   }
 
   nbRoot.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-gmap]'); if (g) { toggleGmap(g); return; }
     var t = e.target.closest('[data-nb],[data-nb-type]'); if (!t) return;
     if (t.hasAttribute('data-nb-type')) { nb.type = t.getAttribute('data-nb-type'); nb.result = null; nb.quotaOut = false; renderNearby(); return; }
     var a = t.getAttribute('data-nb');
@@ -268,6 +364,11 @@
     else if (a === 'search') doSearch();
   });
   nbRoot.addEventListener('change', function (e) {
+    if (e.target.id === 'nb-district') {
+      var d = (e.target._ds || [])[e.target.value];
+      if (d) { geoTok++; setPos({ lat: d.lat, lng: d.lng }, d.city + d.district + '（行政區中心）', '', e.target.value); }
+      return;
+    }
     if (e.target.id !== 'nb-landmark') return;
     var l = (e.target._lm || []).filter(function (x) { return x.id === e.target.value; })[0];
     if (l) { geoTok++; e.target.classList.remove('nb-landmark-hot'); setPos({ lat: l.lat, lng: l.lng }, l.name + '（地標）', l.id); }

@@ -764,3 +764,51 @@ body.sheet-open { overflow: hidden; }
 .ans-amt label small { font-weight: 400; color: var(--muted); }
 .result-note { margin: 10px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
 .panel .result-note { padding: 0 2px; }
+
+/* 附近優惠 v5：官方地點資料 */
+.nb-addr { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+.nb-src { display: inline-block; margin-top: 2px; font-size: 12px; }
+.nb-progs li > span { font-size: 13px; color: var(--text-2); }
+.nb-others { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 0 12px; }
+.nb-others > summary { cursor: pointer; padding: 12px 2px; font-size: 14px; font-weight: 600; color: var(--navy-3); }
+.nb-others .nb-list { margin-bottom: 12px; }
+.nb-item-dim { background: var(--bg); }
+.nb-item-dim .nb-h b { color: var(--text-2); }
+
+/* 附近優惠 v5：一句話重點、品牌標籤、圖例、Google 地圖 */
+.nb-headline { margin: 0 0 4px; font-size: 16.5px; font-weight: 800; line-height: 1.35; color: var(--navy); }
+.nb-headline::before { content: ""; display: inline-block; width: 4px; height: 15px; margin-right: 7px; vertical-align: -2px; border-radius: 2px; background: var(--gold); }
+.nb-tags { flex-wrap: wrap; }
+.tag-brand { font-weight: 700; letter-spacing: .02em; }
+.tag-uspace { background: #e8f1fb; color: #0b4a8b; border-color: #c9dcf2; }
+.tag-dudu { background: #fdeee6; color: #a2410f; border-color: #f4d3c0; }
+.nb-src { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 4px 0 0; color: var(--muted); }
+.nb-none { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.nb-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 2px 0; font-size: 12.5px; color: var(--text-2); }
+.nb-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.lg-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+.lg-mine { background: #b8925a; border: 2px solid #002a56; }
+.lg-dim { background: #cfd6e2; border: 1px solid #8a94a6; width: 9px; height: 9px; }
+.lg-me { background: #24497d; border: 2px solid #fff; box-shadow: 0 0 0 1px #24497d; }
+.nb-loc select { max-width: 100%; }
+.gmap { margin-top: 8px; }
+.gmap-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.gmap-btns .btn-sm { height: 32px; padding: 0 12px; font-size: 13px; }
+.gmap-btns svg { width: 15px; height: 15px; margin-right: 4px; fill: none; stroke: currentColor; stroke-width: 2; }
+.gmap-frame { display: block; width: 100%; height: 240px; margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--navy-tint); }
+.nb-pop p { margin: 3px 0; font-size: 12.5px; line-height: 1.45; }
+.nb-pop b { display: block; font-size: 13.5px; }
+.nb-pop-hd { font-weight: 800; color: var(--navy); font-size: 14px !important; }
+.nb-pop-d { font-size: 12px; color: var(--gold); }
+.nb-pop-mine { color: var(--ok); font-weight: 600; }
+.nb-pop-c { color: var(--muted); }
+/* 哪裡可以停車：停車場品牌 */
+.pb-wrap { display: grid; gap: 10px; margin-bottom: 8px; }
+.pb-body { padding: 0 4px 12px; }
+.pb-head { margin: 0 0 2px; font-size: 15px; font-weight: 800; color: var(--navy); }
+.pb-go { margin-top: 10px; }
+.pb-brand .pk-gname .tag { vertical-align: 1px; }
+@media (max-width: 480px) {
+  .nb-loc select { flex: 1 1 140px; }
+  .gmap-frame { height: 210px; }
+}

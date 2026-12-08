@@ -1894,6 +1894,25 @@ window.CARD_DATA = {
      ],
      "lastVerified": "2026-12-07",
      "complexity": "complex"
+    },
+    {
+     "id": "ctbc-linepay-uspace",
+     "type": "parking",
+     "sub": "city",
+     "title": "USPACE停車享 月領停車金+LINE POINTS 7%",
+     "detail": "USPACE停車月領NT10元停車金+最高7%回饋(每人每月上限200點)",
+     "tier": "中國信託LINE Pay卡",
+     "conditions": [
+      "持中國信託LINE Pay卡(不限實體卡消費，含以LINE Pay、行動支付及第三方支付等綁定消費)於USPACE消費，享LINE POINTS 7%回饋(含國內外一般消費1%回饋)，加碼6%每人每月回饋上限200點",
+      "每月可於USPACE APP輸入USPACECTBC兌換NT10元停車金序號(每人每月限領1次，停車金使用規範及排除消費依USPACE APP公告為主)"
+     ],
+     "start": "2026-10-01",
+     "end": "2026-12-31",
+     "sourceUrls": [
+      "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/LINEPay/page_travel.html"
+     ],
+     "lastVerified": "2026-12-08",
+     "complexity": "simple"
     }
    ]
   },
@@ -10610,6 +10629,26 @@ window.CARD_DATA = {
      ],
      "lastVerified": "2026-12-07",
      "complexity": "complex"
+    },
+    {
+     "id": "hncb-dudu-cobrand",
+     "type": "parking",
+     "sub": "city",
+     "title": "嘟嘟房臨時停車費8折優惠",
+     "detail": "嘟嘟房臨時停車費8折優惠",
+     "tier": "嘟嘟房聯名卡",
+     "conditions": [
+      "每月當期帳單累積一般消費達1,500元",
+      "正、附卡每日及每月停車上限次數採分別計算，每日進出場限以3次為限，每月進出場限以30次為限",
+      "超出次數部份或未符合當期帳單一般消費者，本行將以信用卡帳務處理方式於次期帳單收回當次額外1折優惠"
+     ],
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "sourceUrls": [
+      "https://www.hncb.com.tw/wps/portal/HNCB/card/introduce/collabcard/card_dudu_cobrand"
+     ],
+     "lastVerified": "2026-12-08",
+     "complexity": "simple"
     }
    ]
   },
@@ -12528,7 +12567,28 @@ window.CARD_DATA = {
    "sourceUrls": [
     "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/infinite"
    ],
-   "perks": []
+   "perks": [
+    {
+     "id": "tcb-city",
+     "type": "parking",
+     "sub": "city",
+     "title": "市區停車",
+     "detail": "每卡戶當月享每日一次每次最多3小時",
+     "tier": "無限金鑽卡",
+     "conditions": [
+      "上月一般消費達15,000元以上",
+      "使用次數、優惠時數採正附卡合併計算；同一持卡人持有多張本行信用卡，適用正卡最高等級卡別之優惠規格",
+      "免費停車優惠所指之當月係指該月６日至次月5日"
+     ],
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "sourceUrls": [
+      "https://www.tcb-bank.com.tw/personal-banking/credit-card/interests/parking2022"
+     ],
+     "lastVerified": "2026-12-08",
+     "complexity": "simple"
+    }
+   ]
   },
   {
    "tagline": "",
@@ -12561,7 +12621,28 @@ window.CARD_DATA = {
    "sourceUrls": [
     "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/world-card"
    ],
-   "perks": []
+   "perks": [
+    {
+     "id": "tcb-city",
+     "type": "parking",
+     "sub": "city",
+     "title": "市區停車",
+     "detail": "每卡戶當月享每日一次每次最多2小時（每月上限15次）",
+     "tier": "世界卡",
+     "conditions": [
+      "上月一般消費達10,000元以上",
+      "使用次數、優惠時數採正附卡合併計算；同一持卡人持有多張本行信用卡，適用正卡最高等級卡別之優惠規格",
+      "免費停車優惠所指之當月係指該月６日至次月5日"
+     ],
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "sourceUrls": [
+      "https://www.tcb-bank.com.tw/personal-banking/credit-card/interests/parking2022"
+     ],
+     "lastVerified": "2026-12-08",
+     "complexity": "simple"
+    }
+   ]
   },
   {
    "tagline": "",
@@ -12970,7 +13051,28 @@ window.CARD_DATA = {
    "sourceUrls": [
     "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/unlimit-card"
    ],
-   "perks": []
+   "perks": [
+    {
+     "id": "tcb-city",
+     "type": "parking",
+     "sub": "city",
+     "title": "市區停車",
+     "detail": "每卡戶當月享每日一次每次最多2小時（每月上限15次）",
+     "tier": "無限卡",
+     "conditions": [
+      "上月一般消費達10,000元以上",
+      "使用次數、優惠時數採正附卡合併計算；同一持卡人持有多張本行信用卡，適用正卡最高等級卡別之優惠規格",
+      "免費停車優惠所指之當月係指該月６日至次月5日"
+     ],
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "sourceUrls": [
+      "https://www.tcb-bank.com.tw/personal-banking/credit-card/interests/parking2022"
+     ],
+     "lastVerified": "2026-12-08",
+     "complexity": "simple"
+    }
+   ]
   },
   {
    "tagline": "",
