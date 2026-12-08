@@ -757,3 +757,10 @@ body.sheet-open { overflow: hidden; }
 .terms li, .terms p { font-size: 14.5px; color: var(--text-2); }
 
 .foot-brand .brand-main { color: #fff; }
+
+/* v4 只顯示回饋率（%）：不顯示回饋金額試算 */
+.rate .rate-k { font-family: var(--font); font-size: 12px; margin: 0 3px 0 0; }
+.best-reward { color: var(--gold); }
+.ans-amt label small { font-weight: 400; color: var(--muted); }
+.result-note { margin: 10px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+.panel .result-note { padding: 0 2px; }

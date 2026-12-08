@@ -169,8 +169,56 @@
     }).join('');
   }
 
+  /* ---------------- 只顯示回饋率（%）的排序 ----------------
+     前台不顯示任何回饋金額試算，只顯示各卡公告的最高回饋率。
+     向 API 查詢時一律不帶金額 → 引擎依公告回饋率排序（engine.js 不變）；
+     使用者填的金額只用來判斷「單筆門檻」：未達門檻的方案改用該卡下一個符合門檻的方案（與引擎帶金額時的篩選規則相同）。 */
+  function meetsMin(rule, amount) { return !(amount && rule && rule.minTxn && amount < rule.minTxn); }
+  function applyMin(list, amount) {
+    var out = [];
+    (list || []).forEach(function (ev) {
+      if (ev.excluded) { out.push(ev); return; }
+      var ok = (ev.alts || []).filter(function (a) { return meetsMin(a.rule, amount); });
+      if (meetsMin(ev.rule, amount)) { out.push({ card: ev.card, rule: ev.rule, est: ev.est, value: ev.value, alts: ok }); return; }
+      if (!ok.length) return;
+      out.push({ card: ev.card, rule: ok[0].rule, est: ok[0].est, value: ok[0].value, alts: ok.slice(1), belowMin: ev.rule });
+    });
+    return out.sort(function (a, b) {
+      if (Math.abs(b.value - a.value) > 1e-9) return b.value - a.value;
+      return a.rule && b.rule ? E.condCount(a.rule) - E.condCount(b.rule) : 0;
+    });
+  }
+  // 回傳：mine（我的現金卡，含不回饋者）、usable、excluded、miles、others（全部收錄卡中比我手上最佳回饋率更高者）
+  function rankByRate(owned, catId, amount) {
+    return Promise.all([
+      API.rankAll({ owned: owned, catId: catId, amount: null }),
+      API.recommend({ owned: [], catId: catId, amount: null, altN: 1, betterN: 1 })
+    ]).then(function (res) {
+      var r = res[0] || {}, all = res[1];
+      if (!all) return null;
+      var allMode = !owned.length;
+      var mine = applyMin(allMode ? all.usable : r.owned, amount);
+      var usable = mine.filter(function (e) { return !e.excluded && e.value > 0; });
+      var bestValue = usable.length ? usable[0].value : 0;
+      var allUsable = applyMin(all.usable, amount).filter(function (e) { return !e.excluded && e.value > 0; });
+      return {
+        cat: all.cat, allMode: allMode, mine: allMode ? [] : mine, usable: usable,
+        excluded: allMode ? all.excluded : mine.filter(function (e) { return e.excluded; }),
+        miles: applyMin(allMode ? all.miles : r.miles, amount),
+        others: allUsable.filter(function (e) { return owned.indexOf(e.card.id) === -1 && e.value > bestValue + 1e-9; }),
+        bestValue: bestValue, bestRate: usable.length ? usable[0].rule.rate : 0
+      };
+    });
+  }
+  // 未達單筆門檻而改用其他方案時的說明（門檻是銀行公告條件，不是試算）
+  function belowMinNote(ev) {
+    if (!ev.belowMin) return '';
+    return '這筆未達「' + (ev.belowMin.label || '加碼方案') + '」單筆滿 NT$ ' + fmt(ev.belowMin.minTxn) + ' 的門檻（該方案 ' + fmtRate(ev.belowMin.rate) + '%），以下以符合門檻的方案顯示。';
+  }
+  var RESULT_NOTE = '回饋率依各銀行公告整理，實際以銀行認定為準。';
+
   /* ---------------- STEP 3：結果 ---------------- */
-  function tagsFor(ev, amount) {
+  function tagsFor(ev) {
     var r = ev.rule, t = [];
     if (r.plan) t.push('<span class="tag hot">需切換：' + esc(r.plan) + '</span>');
     if (r.via) t.push('<span class="tag hot">限 ' + esc(r.via) + ' 付款</span>');
@@ -182,7 +230,7 @@
     }
     if (r.quota) t.push('<span class="tag warn">' + esc(r.quota) + '</span>');
     if (r.start || r.end) t.push('<span class="tag">' + esc(periodText(r)) + '</span>');
-    if (amount && ev.est && ev.est.capped) t.push('<span class="tag bad">此金額已達上限</span>');
+    if (ev.belowMin) t.push('<span class="tag bad">未達單筆門檻，已改用其他方案</span>');
     return t.join('');
   }
 
@@ -195,7 +243,7 @@
     return '<div class="mini">' + cardFace(c) + '</div><div class="info"><div class="bank">' + esc(c.bank) + '</div><div class="name">' + esc(c.name) + '</div>';
   }
 
-  function rowHTML(ev, i, amount, opts) {
+  function rowHTML(ev, i, opts) {
     opts = opts || {};
     var c = ev.card;
     if (ev.excluded) {
@@ -207,20 +255,19 @@
     var r = ev.rule, miles = !!r.perMile;
     var rateHTML, estLine;
     if (miles) {
+      // 哩程卡只顯示銀行公告的累積比例，不試算哩數
       rateHTML = '<span style="font-size:.62em">NT$</span>' + r.perMile + '<small>＝1 哩</small>';
-      estLine = amount ? '約 <b>' + fmt(ev.est.miles) + '</b> 哩' : esc(c.rewardUnit || '');
+      estLine = esc(c.rewardUnit || '');
     } else {
-      var shown = amount ? ev.est.effRate : r.rate;
-      rateHTML = fmtRate(shown) + '<small>%</small>';
-      estLine = amount ? '約 <b>NT$ ' + fmt(ev.est.reward) + '</b>　' + esc(c.rewardUnit || '') : esc(c.rewardUnit || '');
-      if (opts.diff != null && amount) estLine += '<br><span class="diff">比你手上最佳多 NT$ ' + fmt(opts.diff) + '</span>';
-      else if (opts.diff != null) estLine += '<br><span class="diff">高 ' + fmtRate(opts.diff) + ' 個百分點</span>';
+      rateHTML = '<small class="rate-k">最高</small>' + fmtRate(r.rate) + '<small>%</small>';
+      estLine = esc(c.rewardUnit || '');
+      if (opts.diff > 1e-9) estLine += '<br><span class="diff">比你手上最佳高 ' + fmtRate(opts.diff) + ' 個百分點</span>';
     }
 
     var more = [];
+    if (ev.belowMin) more.push('<li>' + esc(belowMinNote(ev)) + '</li>');
     if (r.note) more.push('<li>' + esc(r.note) + '</li>');
     (c.notes || []).forEach(function (n) { more.push('<li>' + esc(n) + '</li>'); });
-    if (!miles && amount && Math.abs(ev.est.effRate - r.rate) > 1e-9) more.push('<li>標示回饋率 ' + fmtRate(r.rate) + '%，此金額因上限實際約 ' + fmtRate(ev.est.effRate) + '%。</li>');
     if (ev.alts && ev.alts.length) {
       more.push('<li>其他可用方案：' + ev.alts.slice(0, 3).map(function (a) {
         return esc(a.rule.label || '') + ' ' + (a.rule.perMile ? 'NT$' + a.rule.perMile + '＝1 哩' : fmtRate(a.rule.rate) + '%');
@@ -231,7 +278,7 @@
       '<span class="no">' + (i + 1) + '</span>' + head(c) +
       '<div class="plan">' + esc(r.label || '') + '</div></div>' +
       '<div class="num"><div class="rate">' + rateHTML + '</div><div class="est">' + estLine + '</div></div>' +
-      '<div class="tags">' + tagsFor(ev, amount) + '</div>' +
+      '<div class="tags">' + tagsFor(ev) + '</div>' +
       '<details class="more"><summary>條件與資料來源</summary><ul>' + more.join('') + '</ul>' + srcBlock(c) +
       reportBtn('recommend', c.id, state.cat, c.bank + ' ' + c.name) + '</details>' +
       '</div></li>';
@@ -256,26 +303,26 @@
     }
     var amount = state.amount;
     ctx.innerHTML = '情境：<b>' + esc(cat.label) + '</b>' + (cat.hint ? '（' + esc(cat.hint) + '）' : '') +
-      (amount ? '　金額：<b>NT$ ' + fmt(amount) + '</b>' : '　未填金額，依回饋率排序');
+      '　依各卡公告的最高回饋率排序' + (amount ? '（已填金額 NT$ ' + fmt(amount) + '，僅用於判斷是否達到單筆門檻）' : '');
 
     var tok = ++rankTok;
-    API.rankAll({ owned: state.owned, catId: state.cat, amount: amount }).then(function (r) {
-      if (tok !== rankTok) return;
-      var ownedRank = r.owned, ownedMiles = r.miles, otherRank = r.others, bestOwned = r.bestOwned;
+    rankByRate(state.owned, state.cat, amount).then(function (r) {
+      if (tok !== rankTok || !r) return;
+      var ownedRank = r.mine, ownedMiles = r.miles, otherRank = r.others.slice(0, 5), bestRate = r.bestRate;
       if (!state.owned.length) {
         ownedEl.innerHTML = '<li class="notice"><b>尚未選擇持有的卡。</b>請先到 STEP 1 選卡；下方「你沒有、但更划算的卡」會先列出全部收錄卡中最划算的幾張。<br><a class="btn btn-primary btn-sm" href="#step-cards">選擇我的卡片</a></li>';
       } else if (!ownedRank.length) {
         ownedEl.innerHTML = '<li class="notice">' + (ownedMiles.length ? '你持有的現金回饋卡在這個通路沒有可確認的回饋資料；哩程卡見下方。' : '你持有的卡在這個通路沒有可確認的回饋資料。') + '</li>';
       } else {
-        ownedEl.innerHTML = ownedRank.map(function (ev, i) { return rowHTML(ev, i, amount); }).join('');
+        ownedEl.innerHTML = ownedRank.map(function (ev, i) { return rowHTML(ev, i); }).join('');
       }
       milesBlock.hidden = !ownedMiles.length;
-      milesEl.innerHTML = ownedMiles.map(function (ev, i) { return rowHTML(ev, i, amount, { other: true }); }).join('');
+      milesEl.innerHTML = ownedMiles.map(function (ev, i) { return rowHTML(ev, i, { other: true }); }).join('');
       if (!otherRank.length) {
         othersEl.innerHTML = '<li class="notice">' + (state.owned.length ? '<b>你手上的卡已是這個情境的最佳選擇之一。</b>收錄的其他卡沒有更高的回饋。' : '目前沒有資料。') + '</li>';
       } else {
         othersEl.innerHTML = otherRank.map(function (ev, i) {
-          return rowHTML(ev, i, amount, { other: true, diff: state.owned.length ? ev.value - bestOwned : null });
+          return rowHTML(ev, i, { other: true, diff: state.owned.length && bestRate > 0 ? ev.rule.rate - bestRate : null });
         }).join('');
       }
     });
@@ -322,7 +369,7 @@
      → engine 比對 data/merchants.js → 類別 → 我的卡第 1 名＋備選＋「辦這張更多」
      硬逾時：引擎載入 15 秒、辨識 10 秒；逾時／環境不支援／信心不足 → 候選店家＋店名搜尋＋類別選擇
      ========================================================= */
-  var DEFAULT_AMT = 500;
+  // 不再預設試算金額：前台只顯示回饋率；金額選填，只用於判斷單筆門檻
   var LS_ONBOARD = 'keynes.onboarded.v1';
   var M = window.KeynesEngine.makeMatcher(window.MERCHANT_DATA || { rows: [] }, DATA);
   var OCR_CFG = window.KEYNES_OCR || {};   // 測試或自架時可覆寫：{ base, jsqrSrc, engineWaitMs, recogMs }
@@ -376,40 +423,44 @@
   }
 
   /* ---------- 結果（一鍵答案） ---------- */
-  function condsHTML(ev, amount) {
+  // 只列銀行公告條件（上限、門檻、登錄等），不依金額推算用掉／剩餘多少
+  function condsHTML(ev) {
     var r = ev.rule, li = [];
+    if (ev.belowMin) li.push(['bad', belowMinNote(ev)]);
     if (r.plan) li.push(['hot', '先在 App 切換到「' + r.plan + '」方案']);
     if (r.via) li.push(['hot', '要用 ' + r.via + ' 付款']);
     (r.needs || []).forEach(function (n) { li.push(['warn', n]); });
     if (r.minTxn) li.push(['warn', '單筆滿 NT$ ' + fmt(r.minTxn)]);
     if (r.quota) li.push(['warn', r.quota]);
-    var ci = E.capInfo(r, amount);
-    if (ci) {
-      if (ci.capped) li.push(['bad', '加碼上限 ' + fmt(ci.cap) + ci.unit + '／' + ci.period + '：這筆金額已超過上限，超出部分只剩基本回饋']);
-      else li.push(['cap', '加碼上限 ' + fmt(ci.cap) + ci.unit + '／' + ci.period + '：這筆約用掉 ' + fmtRate(ci.used) + ' ' + ci.unit +
-        '；若本期還沒用過，還剩約 ' + fmt(ci.left) + ' ' + ci.unit + '（約再刷 NT$ ' + fmt(Math.max(0, ci.spendToCap - amount)) + ' 會滿）']);
-    } else if (!r.perMile) li.push(['ok', '回饋無上限']);
+    var ci = E.capInfo(r, null);
+    if (ci) li.push(['cap', '加碼回饋上限 ' + fmt(ci.cap) + ci.unit + '／' + ci.period + '，超過上限的部分只剩基本回饋']);
+    else if (!r.perMile) li.push(['ok', '回饋無上限']);
     if (r.start || r.end) li.push(['', '活動期間 ' + periodText(r)]);
     return '<ul class="conds">' + li.map(function (x) { return '<li class="' + x[0] + '">' + esc(x[1]) + '</li>'; }).join('') + '</ul>';
   }
-  function miniRow(ev, rank, amount, extra) {
+  function miniRow(ev, rank, extra) {
     var c = ev.card;
     return '<li class="alt">' + (rank ? '<span class="alt-no">' + rank + '</span>' : '') + '<span class="alt-face">' + cardFace(c) + '</span>' +
       '<span class="alt-text"><span class="alt-bank">' + esc(c.bank) + '</span><b>' + esc(c.name) + '</b>' +
-      '<small>' + esc(ev.rule.label || '') + (ev.rule.plan ? '・切換「' + esc(ev.rule.plan) + '」' : '') + ((ev.rule.needs || []).length ? '・' + esc(ev.rule.needs[0]) : '') + '</small></span>' +
-      '<span class="alt-num"><b>NT$ ' + fmt(ev.est.reward) + '</b><small>' + fmtRate(ev.est.effRate) + '%</small>' + (extra || '') + '</span></li>';
+      '<small>' + esc(ev.rule.label || '') + (ev.rule.plan ? '・切換「' + esc(ev.rule.plan) + '」' : '') + ((ev.rule.needs || []).length ? '・' + esc(ev.rule.needs[0]) : '') + (ev.rule.minTxn ? '・單筆滿 ' + fmt(ev.rule.minTxn) + ' 元' : '') + '</small></span>' +
+      '<span class="alt-num"><small>最高</small><b>' + fmtRate(ev.rule.rate) + '%</b>' + (extra || '') + '</span></li>';
   }
 
   var ansTok = 0;
   function renderAnswer() {
     var t = quick.target; if (!t) return;
-    var amount = quick.amount || DEFAULT_AMT;
+    var amount = quick.amount || null;   // 選填；只用來判斷單筆門檻
     var tok = ++ansTok;
-    API.recommend({ owned: state.owned, catId: t.catId, amount: amount, altN: 2, betterN: 2 }).then(function (rec) {
-      if (tok === ansTok) drawAnswer(t, amount, rec);
+    rankByRate(state.owned, t.catId, amount).then(function (r) {
+      if (tok !== ansTok) return;
+      drawAnswer(t, r && {
+        cat: r.cat, allMode: r.allMode, best: r.usable[0] || null, alts: r.usable.slice(1, 3),
+        excluded: r.excluded, miles: r.miles.filter(function (e) { return !e.excluded; }),
+        better: r.allMode ? [] : r.others.slice(0, 2), bestRate: r.bestRate
+      });
     });
   }
-  function drawAnswer(t, amount, rec) {
+  function drawAnswer(t, rec) {
     if (!rec) { renderPick({ title: '找不到這個類別', msg: '資料可能已更新，請重新搜尋店家。' }); return; }
     var m = t.merchant;
     var h = [stageBar('重新開始')];
@@ -422,9 +473,9 @@
       (m && m.note ? '<p class="ans-note">' + esc(m.note) + '</p>' : '') +
       (quick.flash && t.source === 'ocr' ? '<p class="ans-note">' + esc(quick.flash) + '</p>' : '') + '</div>');
 
-    h.push('<div class="ans-amt"><label for="ans-amt">金額</label><div class="amount-field"><span class="cur">NT$</span>' +
-      '<input id="ans-amt" type="number" inputmode="numeric" min="0" step="1" placeholder="500" value="' + (quick.amount || '') + '"></div>' +
-      '<span class="ans-amt-note">' + (quick.amount ? (quick.amountFrom === 'qr' ? '金額已從電子發票帶入：' : '以實際金額 ') + 'NT$ ' + fmt(amount) + ' 計算' : '未填金額，以 500 元試算') + '</span></div>');
+    h.push('<div class="ans-amt"><label for="ans-amt">金額<small>（選填）</small></label><div class="amount-field"><span class="cur">NT$</span>' +
+      '<input id="ans-amt" type="number" inputmode="numeric" min="0" step="1" placeholder="選填" value="' + (quick.amount || '') + '"></div>' +
+      '<span class="ans-amt-note">' + (quick.amount && quick.amountFrom === 'qr' ? '已從電子發票帶入；' : '') + '僅用於判斷是否達到單筆門檻</span></div>');
 
     if (rec.allMode) {
       h.push('<div class="notice ans-notice"><b>還沒設定你的卡。</b>下面先列出全部收錄卡裡最划算的；設定後就只看你手上的卡。' +
@@ -437,11 +488,11 @@
       h.push('<article class="best"><p class="best-k">' + (rec.allMode ? '全部卡中第 1 名' : '刷這張') + '</p>' +
         '<div class="best-card"><span class="best-face">' + cardFace(c) + '</span><span><span class="best-bank">' + esc(c.bank) + '</span>' +
         '<span class="best-name">' + esc(c.name) + '</span><span class="best-plan">' + esc(b.rule.label || '') + '</span></span></div>' +
-        '<div class="best-num"><span class="best-reward"><small>回饋約</small>NT$ ' + fmt(b.est.reward) + '</span>' +
-        '<span class="best-rate">' + fmtRate(b.est.effRate) + '%<small>' + esc(c.rewardUnit || '') + '</small></span></div>' +
-        condsHTML(b, amount) +
-        // 辦卡推薦導流入口（預留）：X 為資料中最划算、使用者未持有的卡；金額為估算差額
-        (up ? '<p class="upsell">如果辦 <b>' + esc(up.card.bank + ' ' + up.card.name) + '</b>，這筆可以多拿 <b>NT$ ' + fmt(up.est.reward - rec.bestValue) + '</b>（估算）' +
+        '<div class="best-num"><span class="best-reward"><small>最高回饋</small>' + fmtRate(b.rule.rate) + '%</span>' +
+        '<span class="best-rate"><small>' + esc(c.rewardUnit || '') + '</small></span></div>' +
+        condsHTML(b) +
+        // 辦卡推薦導流入口（預留）：X 為資料中回饋率最高、使用者未持有的卡；只比較公告回饋率
+        (up ? '<p class="upsell">如果辦 <b>' + esc(up.card.bank + ' ' + up.card.name) + '</b>，最高可到 <b>' + fmtRate(up.rule.rate) + '%</b>，比你手上最佳高 ' + fmtRate(up.rule.rate - rec.bestRate) + ' 個百分點' +
           '<a class="upsell-link" href="#apply?card=' + encodeURIComponent(up.card.id) + '" data-apply="' + esc(up.card.id) + '">看這張卡</a>' +
           '<small class="upsell-note">推薦入口（待接合作連結）</small></p>' : '') +
         '<div class="best-foot">' + reportBtn('recommend', c.id, t.catId, c.bank + ' ' + c.name + '・' + (t.name || '')) + '</div>' +
@@ -454,16 +505,16 @@
     // 2) 其他卡收合在「看其他卡」
     var more = [], nMore = rec.alts.length + rec.miles.length + rec.better.length;
     if (rec.alts.length) {
-      more.push('<h3 class="ans-sub">備選</h3><ol class="alts">' + rec.alts.map(function (ev, i) { return miniRow(ev, i + 2, amount); }).join('') + '</ol>');
+      more.push('<h3 class="ans-sub">備選</h3><ol class="alts">' + rec.alts.map(function (ev, i) { return miniRow(ev, i + 2); }).join('') + '</ol>');
     }
     if (rec.miles.length) {
-      more.push('<p class="ans-miles">哩程卡：' + rec.miles.slice(0, 2).map(function (ev) {
-        return esc(ev.card.name) + ' 約 ' + fmt(ev.est.miles || 0) + ' 哩（NT$' + ev.rule.perMile + '＝1 哩）';
+      more.push('<p class="ans-miles">哩程卡（銀行公告累積比例）：' + rec.miles.slice(0, 2).map(function (ev) {
+        return esc(ev.card.name) + ' NT$' + ev.rule.perMile + '＝1 哩';
       }).join('；') + '</p>');
     }
     if (rec.better.length) {
-      more.push('<div class="better"><h3 class="ans-sub">你沒有、但這筆更划算的卡</h3><ol class="alts">' + rec.better.map(function (ev) {
-        return miniRow(ev, 0, amount, '<em>多 NT$ ' + fmt(ev.est.reward - rec.bestValue) + '</em>');
+      more.push('<div class="better"><h3 class="ans-sub">你沒有、但回饋率更高的卡</h3><ol class="alts">' + rec.better.map(function (ev) {
+        return miniRow(ev, 0, rec.bestRate > 0 ? '<em>高 ' + fmtRate(ev.rule.rate - rec.bestRate) + ' 個百分點</em>' : '');
       }).join('') + '</ol><p class="muted small">僅供比較；目前沒有任何合作申辦連結。</p></div>');
     }
     if (nMore) h.push('<details class="more-cards"><summary>看其他卡（' + nMore + '）</summary>' + more.join('') + '</details>');
@@ -474,7 +525,8 @@
         '<button type="button" class="linkish" data-act="parking">看哪裡可以免費停車</button></div>');
     }
     h.push('<div class="ans-foot"><button type="button" class="btn btn-outline" data-act="full">看完整排序與條件</button>' +
-      '<p class="muted small">排序假設各卡條件皆已達成；上限以本期尚未使用估算。資料最後查核 ' + esc(DATA.lastVerified) + '，以銀行公告為準。</p></div>');
+      '<p class="muted small">依各卡公告的最高回饋率排序，假設各卡條件皆已達成；回饋上限等條件見上方。資料最後查核 ' + esc(DATA.lastVerified) + '。</p>' +
+      '<p class="result-note">' + RESULT_NOTE + '</p></div>');
     show('answer', '<div class="ans">' + h.join('') + '</div>');
     var amt = $('#ans-amt');
     amt.addEventListener('change', onAmt);
@@ -947,8 +999,8 @@
         var last = quick.lastOcr && quick.target && quick.target.source === 'ocr' ? quick.lastOcr : null;
         renderPick({ title: '換一家', cands: last ? last.match.list.slice(0, 5) : [], text: last ? last.text : '', focus: !last });
       } else if (act === 'full') {
-        state.cat = quick.target.catId; state.amount = quick.amount || DEFAULT_AMT;
-        $('#amount-input').value = state.amount;
+        state.cat = quick.target.catId; state.amount = quick.amount || null;
+        $('#amount-input').value = state.amount || '';
         save(); renderCats(); renderResults();
         document.querySelectorAll('.reveal').forEach(function (x) { x.classList.add('in'); });
         $('#step-result').scrollIntoView();

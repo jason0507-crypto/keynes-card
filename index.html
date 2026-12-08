@@ -142,7 +142,7 @@
       <div class="wrap flow-in">
         <a class="flow-item" href="#step-cards"><span class="flow-no">1</span><span><b>選擇持有卡片</b><small>只存在你的瀏覽器</small></span></a>
         <a class="flow-item" href="#step-scene"><span class="flow-no">2</span><span><b>選擇消費情境</b><small>通路與金額</small></span></a>
-        <a class="flow-item" href="#step-result"><span class="flow-no">3</span><span><b>查看最划算排序</b><small>含上限與條件</small></span></a>
+        <a class="flow-item" href="#step-result"><span class="flow-no">3</span><span><b>查看最划算排序</b><small>最高回饋率與條件</small></span></a>
       </div>
     </section>
 
@@ -162,13 +162,13 @@
         <header class="panel-head">
           <p class="step-label">STEP 2</p>
           <h2 id="h-scene">選擇消費情境</h2>
-          <p class="panel-desc">選一個通路或類別；填入金額，會依回饋上限估算實際可得回饋。</p>
+          <p class="panel-desc">選一個通路或類別；結果只顯示各卡公告的最高回饋率（%）。金額選填，僅用於判斷是否達到單筆門檻。</p>
         </header>
 
         <div id="cat-groups" class="cat-groups"></div>
 
         <div class="amount">
-          <label for="amount-input">消費金額（新臺幣，選填）</label>
+          <label for="amount-input">消費金額（新臺幣，選填；僅用於判斷是否達到單筆門檻）</label>
           <div class="amount-row">
             <div class="amount-field">
               <span class="cur">NT$</span>
@@ -195,30 +195,32 @@
         <ol class="rank" id="rank-owned" aria-live="polite"></ol>
 
         <div class="miles-block" id="miles-block" hidden>
-          <h3 class="sub-title">哩程卡<small>以哩數計算，不與現金回饋混排</small></h3>
+          <h3 class="sub-title">哩程卡<small>列出銀行公告的累積比例，不與現金回饋混排</small></h3>
           <ol class="rank rank-miles" id="rank-miles"></ol>
         </div>
+        <p class="result-note">回饋率依各銀行公告整理，實際以銀行認定為準。</p>
       </section>
 
       <section class="panel panel-others" aria-labelledby="h-others">
         <header class="panel-head">
           <p class="step-label">參考比較</p>
-          <h2 id="h-others">你沒有、但更划算的卡</h2>
+          <h2 id="h-others">你沒有、但回饋率更高的卡</h2>
           <p class="panel-desc">僅供比較；本站目前沒有任何合作申辦連結。</p>
         </header>
         <ol class="rank rank-others" id="rank-others"></ol>
+        <p class="result-note">回饋率依各銀行公告整理，實際以銀行認定為準。</p>
       </section>
 
       <section class="panel how" id="how" aria-labelledby="h-how">
         <header class="panel-head">
           <p class="step-label">計算方式</p>
-          <h2 id="h-how">回饋怎麼算</h2>
+          <h2 id="h-how">回饋率怎麼排</h2>
         </header>
         <ol class="how-list">
           <li><b>只計現行優惠</b>每條規則都有活動期間；過期或尚未開始的規則不列入排序。</li>
-          <li><b>上限照實計算</b>估算回饋＝不封頂部分＋min(加碼部分, 上限)。上限多按「月／帳單週期」計，實際剩餘額度依你當期已刷金額而定。</li>
+          <li><b>只顯示回饋率</b>依各卡公告的最高回饋率（%）排序，不試算回饋金額。回饋上限、單筆門檻等銀行公告條件逐項列出；實際回饋以銀行認定為準。</li>
           <li><b>條件逐項標示</b>需登錄、切換方案、自動扣繳、名額限制等以標籤列出；排序時假設條件皆已達成。</li>
-          <li><b>點數以 1 點＝1 元估算</b>僅限銀行明示 1 點折抵 1 元者；LINE POINTS、蝦幣、街口幣等使用範圍不同。哩程卡另列，不換算現金。</li>
+          <li><b>點數回饋率依公告</b>點數卡以銀行公告的回饋 % 列出；LINE POINTS、蝦幣、街口幣等使用範圍不同。哩程卡另列，只顯示「NT$X＝1 哩」公告比例。</li>
         </ol>
       </section>
     </div>
