@@ -307,5 +307,11 @@
   <script src="app.js"></script>
   <script src="perks-ui.js"></script>
   <script src="member.js"></script>
+  <script>
+    // PWA：https 或 localhost 才註冊 service worker（file:// 直接開檔時略過），離線可用、可加到主畫面
+    if ('serviceWorker' in navigator && /^https:|^http:\/\/(localhost|127\.0\.0\.1)/.test(location.href)) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    }
+  </script>
 </body>
 </html>

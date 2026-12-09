@@ -1,4 +1,4 @@
-/* 台灣信用卡回饋資料庫 v2（295 張卡）— 由 build.js 產生；以銀行官網為準，資料缺口見 gaps.md */
+/* 台灣信用卡回饋資料庫 v2（299 張卡）— 由 build.js 產生；以銀行官網為準，資料缺口見 gaps.md */
 window.CARD_DATA = {
  "version": 3,
  "lastVerified": "2026-12-07",
@@ -20445,6 +20445,345 @@ window.CARD_DATA = {
    "name": "漢來美食聯名卡（一卡通晶緻／鈦金悠遊／世界卡）",
    "sourceUrls": [
     "https://portal.tcb-bank.com.tw:8443/Campaign/Hanlai2023/index.html"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "指定通路 10%、LINE TAXI 20%（每月合計上限 NT$400）；海外 1.5%",
+   "keywords": [
+    "MySense",
+    "My Sense",
+    "台中銀行",
+    "MySense悠遊御璽卡"
+   ],
+   "colors": [
+    "#1a237e",
+    "#0d1442"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "overseas": {
+     "rate": 1.5,
+     "label": "國外消費不限通路 1.5% 無上限",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    }
+   },
+   "rules": [
+    {
+     "cats": [
+      "taxi"
+     ],
+     "rate": 20,
+     "uncapped": 0,
+     "cap": 100,
+     "capPeriod": "月",
+     "needs": [
+      "限 LINE TAXI",
+      "限以信用卡方式支付",
+      "當期帳單一般消費滿 NT$2,000（不含自動加值、指定通路）"
+     ],
+     "label": "LINE TAXI 20% 現金回饋（每月每戶上限 NT$100）",
+     "start": "2026-01-06",
+     "end": "2027-01-05"
+    },
+    {
+     "cats": [
+      "rail"
+     ],
+     "rate": 10,
+     "uncapped": 0,
+     "cap": 300,
+     "capPeriod": "月",
+     "needs": [
+      "限台灣高鐵網路訂票、T-EX App、車站窗口／自動售票機刷卡購票（不含悠遊卡購票）",
+      "當期帳單一般消費滿 NT$2,000（不含自動加值、指定通路）"
+     ],
+     "label": "指定通路 10%：高鐵購票（每月每戶上限 NT$300）",
+     "note": "台鐵不適用。",
+     "start": "2026-01-06",
+     "end": "2027-01-05"
+    },
+    {
+     "cats": [
+      "linepay",
+      "jkopay",
+      "ubereats",
+      "foodpanda",
+      "streaming"
+     ],
+     "rate": 10,
+     "uncapped": 0,
+     "cap": 300,
+     "capPeriod": "月",
+     "needs": [
+      "當期帳單一般消費滿 NT$2,000（不含自動加值、指定通路）"
+     ],
+     "label": "指定通路 10%（每月每戶上限 NT$300）",
+     "note": "指定通路：LINE Pay、街口支付、Uber Eats、foodpanda、Netflix、愛奇藝、KKBOX、Spotify、Disney+（數位訂閱只限這 5 家）。",
+     "start": "2026-01-06",
+     "end": "2027-01-05"
+    },
+    {
+     "cats": [
+      "autoload"
+     ],
+     "rate": 10,
+     "uncapped": 0,
+     "cap": 300,
+     "capPeriod": "月",
+     "needs": [
+      "限全聯福利中心門市悠遊卡自動加值 NT$500 或 NT$1,000",
+      "當期帳單一般消費滿 NT$2,000（不含自動加值、指定通路）"
+     ],
+     "label": "指定通路 10%：全聯悠遊自動加值（每月每戶上限 NT$300）",
+     "start": "2026-01-06",
+     "end": "2027-01-05"
+    }
+   ],
+   "notes": [
+    "國內一般消費無回饋：官網註明「本卡別無紅利回饋點數」。",
+    "指定通路 10% 與 LINE TAXI 20% 每月每戶合計最高回饋 NT$400（本站以各自上限計算，未合併）。",
+    "指定通路以帳單明細顯示之通路名稱為準；透過第三方支付（LINE Pay、街口除外）支付者視為一般消費，不予回饋。",
+    "卡友另有愛買單筆滿 NT$600 送 NT$100 抵用券（每月限量）等優惠。"
+   ],
+   "lastVerified": "2026-12-10",
+   "dataLevel": "完整",
+   "bank": "台中銀行",
+   "id": "tcbb-mysense",
+   "name": "MySense悠遊御璽卡",
+   "sourceUrls": [
+    "https://www.tcbbank.com.tw/CreditCard/J_Credit_MySense_01.html",
+    "https://www.tcbbank.com.tw/CreditCard/J_02.html"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "海外單筆滿千、旅行社／機票 1.5%；保費最高 1.5%",
+   "keywords": [
+    "樂購",
+    "樂購商旅白金卡",
+    "樂購普卡",
+    "台中銀行",
+    "樂購卡"
+   ],
+   "colors": [
+    "#263238",
+    "#000a12"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {},
+   "rules": [
+    {
+     "cats": [
+      "@overseas"
+     ],
+     "rate": 1.5,
+     "uncapped": 1.5,
+     "minTxn": 1000,
+     "needs": [
+      "單筆消費達 NT$1,000",
+      "不含境外投資平台交易、預借現金及賭場兌換籌碼"
+     ],
+     "label": "海外刷卡單筆滿 NT$1,000 享 1.5% 現金回饋",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    },
+    {
+     "cats": [
+      "travel",
+      "agoda",
+      "booking",
+      "klook",
+      "eztravel",
+      "airline"
+     ],
+     "rate": 1.5,
+     "uncapped": 1.5,
+     "needs": [
+      "以商店登記之行業類別為旅行社、國際／國內航線為準"
+     ],
+     "label": "旅行社、航空機票 1.5% 現金回饋",
+     "note": "例：Booking.com、Agoda、Klook、KKDAY、Hotels.com、Expedia、Trip.com、可樂旅遊、雄獅、易遊網等；以收單機構登記之行業代號判斷。",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    },
+    {
+     "cats": [
+      "insurance"
+     ],
+     "rate": 1,
+     "uncapped": 1,
+     "minTxn": 20000,
+     "needs": [
+      "單筆保費 NT$2 萬～20 萬",
+      "不適用第三方支付"
+     ],
+     "label": "保險單筆 2 萬～20 萬元 1% 現金回饋",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    },
+    {
+     "cats": [
+      "insurance"
+     ],
+     "rate": 1.2,
+     "uncapped": 1.2,
+     "minTxn": 200000,
+     "needs": [
+      "單筆保費 NT$20 萬～50 萬",
+      "不適用第三方支付"
+     ],
+     "label": "保險單筆 20 萬～50 萬元 1.2% 現金回饋",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    },
+    {
+     "cats": [
+      "insurance"
+     ],
+     "rate": 1.5,
+     "uncapped": 1.5,
+     "minTxn": 500000,
+     "needs": [
+      "單筆保費 NT$50 萬以上",
+      "不適用第三方支付"
+     ],
+     "label": "保險單筆 50 萬元以上 1.5% 現金回饋",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    }
+   ],
+   "notes": [
+    "適用卡別：樂購普卡、樂購商旅白金卡（樂購鈦金卡已暫停新申請）。",
+    "三大通路現金回饋無上限；各通路限擇一回饋不合併計算；不適用 LINE Pay、街口、Pi 錢包、悠遊付、歐付寶等第三方支付。",
+    "其他一般消費每滿 NT$20 享紅利 1 點（點數價值未公告，未換算）；保費未滿 2 萬元為紅利點數。"
+   ],
+   "lastVerified": "2026-12-10",
+   "dataLevel": "部分規則",
+   "bank": "台中銀行",
+   "id": "tcbb-lego",
+   "name": "樂購卡",
+   "sourceUrls": [
+    "https://www.tcbbank.com.tw/CreditCard/J_Credit_Lego_01.html",
+    "https://www.tcbbank.com.tw/CreditCard/J_02.html"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "不分國內外 0.8% 無上限；日韓 1.55%",
+   "keywords": [
+    "JCB現金回饋",
+    "台中銀行",
+    "JCB現金回饋晶緻卡"
+   ],
+   "colors": [
+    "#6d6d6d",
+    "#3a3a3a"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 0.8,
+     "label": "一般消費 0.8% 無上限（不分國內外）",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    },
+    "overseas": {
+     "rate": 0.8,
+     "label": "一般消費 0.8% 無上限（不分國內外）",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    }
+   },
+   "rules": [
+    {
+     "cats": [
+      "japan",
+      "korea"
+     ],
+     "rate": 1.55,
+     "uncapped": 1.55,
+     "needs": [
+      "帳單交易幣別為 JPY／KRW 且國別非 TW"
+     ],
+     "label": "日本、韓國消費再加碼 0.75%（合計 1.55%）",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    }
+   ],
+   "notes": [
+    "現金回饋以每筆交易採無條件捨去法，計算至新臺幣元；本卡別無紅利點數。",
+    "官網「全部信用卡」標示：自 115 年 1 月 1 日起暫停新申請，既有卡友權益不受影響。",
+    "卡友另有新光影城 2D 全票 66 折、台灣聯通／ViViPARK 市區免費停車（本月一般消費 NT$6,600 以上，次月每日 1 次最多 2 小時、每月最高 6 小時）。"
+   ],
+   "lastVerified": "2026-12-10",
+   "dataLevel": "完整",
+   "bank": "台中銀行",
+   "id": "tcbb-jcb-cash",
+   "name": "JCB現金回饋晶緻卡",
+   "sourceUrls": [
+    "https://www.tcbbank.com.tw/CreditCard/J_Credit_JCBFeedba.html",
+    "https://www.tcbbank.com.tw/CreditCard/J_02.html"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "不分國內外 0.8% 無上限；日韓 1.55%",
+   "keywords": [
+    "JCB現金回饋",
+    "悠遊",
+    "台中銀行",
+    "JCB現金回饋悠遊晶緻卡"
+   ],
+   "colors": [
+    "#7b6d5a",
+    "#3e3528"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 0.8,
+     "label": "一般消費 0.8% 無上限（不分國內外）",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    },
+    "overseas": {
+     "rate": 0.8,
+     "label": "一般消費 0.8% 無上限（不分國內外）",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    }
+   },
+   "rules": [
+    {
+     "cats": [
+      "japan",
+      "korea"
+     ],
+     "rate": 1.55,
+     "uncapped": 1.55,
+     "needs": [
+      "帳單交易幣別為 JPY／KRW 且國別非 TW"
+     ],
+     "label": "日本、韓國消費再加碼 0.75%（合計 1.55%）",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    }
+   ],
+   "notes": [
+    "現金回饋以每筆交易採無條件捨去法，計算至新臺幣元；本卡別無紅利點數。",
+    "官網「全部信用卡」標示：自 115 年 1 月 1 日起暫停新申請，既有卡友權益不受影響。",
+    "卡友另有新光影城 2D 全票 66 折、台灣聯通／ViViPARK 市區免費停車（本月一般消費 NT$6,600 以上，次月每日 1 次最多 2 小時、每月最高 6 小時）。"
+   ],
+   "lastVerified": "2026-12-10",
+   "dataLevel": "完整",
+   "bank": "台中銀行",
+   "id": "tcbb-jcb-cash-easy",
+   "name": "JCB現金回饋悠遊晶緻卡",
+   "sourceUrls": [
+    "https://www.tcbbank.com.tw/CreditCard/J_Credit_JCBFeedba.html",
+    "https://www.tcbbank.com.tw/CreditCard/J_02.html"
    ],
    "perks": []
   }
