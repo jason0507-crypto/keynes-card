@@ -1,4 +1,4 @@
-/* 台灣信用卡回饋資料庫 v2（239 張卡）— 由 build.js 產生；以銀行官網為準，資料缺口見 gaps.md */
+/* 台灣信用卡回饋資料庫 v2（295 張卡）— 由 build.js 產生；以銀行官網為準，資料缺口見 gaps.md */
 window.CARD_DATA = {
  "version": 3,
  "lastVerified": "2026-12-07",
@@ -18056,6 +18056,2397 @@ window.CARD_DATA = {
      "complexity": "complex"
     }
    ]
+  },
+  {
+   "tagline": "海外實體外幣 3.2% 無上限",
+   "keywords": [
+    "第一銀行",
+    "GLORY+世界卡"
+   ],
+   "colors": [
+    "#1a1a2e",
+    "#4a4a6a"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "overseas": {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "rate": 1.2,
+     "label": "外幣一般消費 15 元 3 點（官網：約等同 1.2%）"
+    }
+   },
+   "rules": [
+    {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "cats": [
+      "@overseas"
+     ],
+     "rate": 3.2,
+     "uncapped": 3.2,
+     "needs": [
+      "限海外實體店家（面對面、非新臺幣）"
+     ],
+     "label": "海外實體外幣消費 3.2% 無上限",
+     "note": "加碼 2% 現金回饋＋紅利 15 元 3 點（官網：約等同 1.2%）。"
+    }
+   ],
+   "notes": [
+    "國內一般消費為紅利點數（15 元 1 點），官網未公告國內點數現金價值，未換算。",
+    "世界卡保費最高 1.4%（依級距）未列入。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "第一銀行",
+   "id": "firstbank-glory",
+   "name": "GLORY+世界卡",
+   "basePoints": "新臺幣一般消費每 15 元 1 點；外幣一般消費每 15 元 3 點",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690685886",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565696960462"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "海外實體最高 3.3% 無上限、國內 0.6% 起",
+   "keywords": [
+    "第一銀行",
+    "鈦金商旅卡"
+   ],
+   "colors": [
+    "#455a64",
+    "#1c313a"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 0.6,
+     "label": "國內一般消費 0.6%（當月 10 萬以內）",
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "note": "當月新臺幣一般消費 10 萬元以內 0.6%、10 萬～100 萬 0.8%、100 萬以上 1%（累進計算）；本站以第一級距計。"
+    },
+    "overseas": {
+     "rate": 1.5,
+     "label": "海外外幣消費 1.5% 無上限（含網路）",
+     "start": "2026-07-01",
+     "end": "2026-12-31"
+    }
+   },
+   "rules": [
+    {
+     "start": "2026-07-01",
+     "end": "2026-12-31",
+     "cats": [
+      "@overseas"
+     ],
+     "rate": 3.3,
+     "uncapped": 3.3,
+     "needs": [
+      "限海外實體店家（面對面交易）",
+      "需電子帳單"
+     ],
+     "label": "海外外幣實體店家最高 3.3% 無上限",
+     "note": "1.5%＋實體店家加碼 0.8%＋電子帳單加碼 1%；網路交易只有 1.5%。"
+    }
+   ],
+   "notes": [
+    "精選通路 3% 現金回饋（需登錄、每期上限 300 元、限量 1.5 萬名）通路清單未在活動頁以文字列出，未列入計算。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "第一銀行",
+   "id": "firstbank-titanium-biz",
+   "name": "鈦金商旅卡",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565697403650",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565703613419",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565704100960"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "海外實體最高 3.3% 無上限、國內 0.6% 起",
+   "keywords": [
+    "第一銀行",
+    "雙幣鈦金商旅卡"
+   ],
+   "colors": [
+    "#37474f",
+    "#102027"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 0.6,
+     "label": "國內一般消費 0.6%（當月 10 萬以內）",
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "note": "當月新臺幣一般消費 10 萬元以內 0.6%、10 萬～100 萬 0.8%、100 萬以上 1%（累進計算）；本站以第一級距計。"
+    },
+    "overseas": {
+     "rate": 1.5,
+     "label": "海外外幣消費 1.5% 無上限（含網路）",
+     "start": "2026-07-01",
+     "end": "2026-12-31"
+    }
+   },
+   "rules": [
+    {
+     "start": "2026-07-01",
+     "end": "2026-12-31",
+     "cats": [
+      "@overseas"
+     ],
+     "rate": 3.3,
+     "uncapped": 3.3,
+     "needs": [
+      "限海外實體店家（面對面交易）",
+      "需電子帳單"
+     ],
+     "label": "海外外幣實體店家最高 3.3% 無上限",
+     "note": "1.5%＋實體店家加碼 0.8%＋電子帳單加碼 1%；網路交易只有 1.5%。"
+    }
+   ],
+   "notes": [
+    "精選通路 3% 現金回饋（需登錄、每期上限 300 元、限量 1.5 萬名）通路清單未在活動頁以文字列出，未列入計算。",
+    "雙幣卡外幣回饋先以當日匯率換算新臺幣再計算。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "第一銀行",
+   "id": "firstbank-dual",
+   "name": "雙幣鈦金商旅卡",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690708955",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565703613419",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565704100960"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "海外實體最高 3% 無上限",
+   "keywords": [
+    "第一銀行",
+    "御璽商旅卡"
+   ],
+   "colors": [
+    "#283593",
+    "#0d1342"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 0.6,
+     "label": "國內一般消費 0.6%（當月 10 萬以內）",
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "note": "當月新臺幣一般消費 10 萬元以內 0.6%、10 萬～100 萬 0.8%、100 萬以上 1%（累進計算）；本站以第一級距計。"
+    },
+    "overseas": {
+     "rate": 1.5,
+     "label": "海外外幣消費 1.5%（含網路）",
+     "start": "2026-07-01",
+     "end": "2026-12-31"
+    }
+   },
+   "rules": [
+    {
+     "start": "2026-07-01",
+     "end": "2026-12-31",
+     "cats": [
+      "@overseas"
+     ],
+     "rate": 3,
+     "uncapped": 3,
+     "needs": [
+      "限海外實體店家（面對面交易）",
+      "需電子帳單"
+     ],
+     "label": "海外外幣實體店家最高 3% 無上限",
+     "note": "1.5%＋實體店家加碼 0.5%＋電子帳單加碼 1%。"
+    }
+   ],
+   "notes": [
+    "精選通路 3% 現金回饋（需登錄、每期上限 300 元、限量 1.5 萬名）通路清單未在活動頁以文字列出，未列入計算。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "第一銀行",
+   "id": "firstbank-signature-biz",
+   "name": "御璽商旅卡",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690685615",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565703619792",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565704100960"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國內 1% 無上限、日韓實體 3.5%",
+   "keywords": [
+    "第一銀行",
+    "一卡通聯名卡"
+   ],
+   "colors": [
+    "#00a0e9",
+    "#00507a"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "rate": 1,
+     "label": "一般消費 1% 無上限"
+    },
+    "overseas": {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "rate": 1,
+     "label": "一般消費 1% 無上限"
+    }
+   },
+   "rules": [
+    {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "cats": [
+      "japan",
+      "korea"
+     ],
+     "rate": 3.5,
+     "uncapped": 3.5,
+     "needs": [
+      "限日韓實體店家、當地幣別",
+      "需電子帳單＋本行帳戶自動扣繳"
+     ],
+     "label": "日韓海外實體 3.5% 無上限"
+    }
+   ],
+   "notes": [
+    "週一至週五指定連鎖早餐店加碼 4%（合計 5%，加碼每月上限 300 元）：本站無早餐店類別，未列入。",
+    "生日饗宴最高 2% 未列入。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "第一銀行",
+   "id": "firstbank-ipass",
+   "name": "一卡通聯名卡",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690688542",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565691180638",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565698547009",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565709834153"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "樂活通路最高 5%（月上限 200 元）",
+   "keywords": [
+    "第一銀行",
+    "Living Green綠活卡"
+   ],
+   "colors": [
+    "#43a047",
+    "#1b5e20"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {},
+   "rules": [
+    {
+     "start": "2026-07-01",
+     "end": "2026-12-31",
+     "cats": [
+      "rail",
+      "autoload"
+     ],
+     "rate": 5,
+     "uncapped": 0,
+     "cap": 200,
+     "capPeriod": "月",
+     "minTxn": 1000,
+     "needs": [
+      "需登錄"
+     ],
+     "label": "樂活通路 5%（單筆滿 1,000 元）",
+     "note": "五大通路：節能共享（YouBike2.0、Gogoro、iRent、WeMo…）、大眾運輸（日本 SUICA 儲值、臺鐵、高鐵、自動加值）、健身運動、有機綠活；五大通路合併每戶每月上限 200 元。本站只套用臺鐵／高鐵與自動加值。"
+    }
+   ],
+   "notes": [
+    "一般消費為紅利點數 15 元 1 點，官網未公告點數現金價值，未換算。",
+    "台灣Pay 掃碼 1.5% 現金回饋。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "第一銀行",
+   "id": "firstbank-green",
+   "name": "Living Green綠活卡",
+   "basePoints": "一般消費 15 元 1 點",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690685690",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565705148928"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "一般 0.5% 無上限；百貨／海外實體最高 3.5%",
+   "keywords": [
+    "第一銀行",
+    "Wonderful星璨卡"
+   ],
+   "colors": [
+    "#8e24aa",
+    "#38006b"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "rate": 0.5,
+     "label": "一般消費 0.5% 無上限"
+    },
+    "overseas": {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "rate": 0.5,
+     "label": "一般消費 0.5% 無上限"
+    }
+   },
+   "rules": [
+    {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "cats": [
+      "momo",
+      "shopee",
+      "travel",
+      "airline",
+      "telecom",
+      "jkopay",
+      "agoda",
+      "booking",
+      "klook",
+      "eztravel"
+     ],
+     "rate": 1.5,
+     "uncapped": 0.5,
+     "cap": 500,
+     "capPeriod": "期",
+     "label": "指定通路加碼 1%（每期上限 500 元）",
+     "note": "十大指定通路含 momo、FriDay、蝦皮、露天、Gomaji、街口、Pi 錢包、國內旅行社、航空公司、五大電信等；完整清單見官網。"
+    },
+    {
+     "start": "2026-07-01",
+     "end": "2026-12-31",
+     "cats": [
+      "department",
+      "@overseas",
+      "skm",
+      "sogo"
+     ],
+     "rate": 3.5,
+     "uncapped": 0.5,
+     "cap": 300,
+     "capPeriod": "月",
+     "needs": [
+      "需登錄",
+      "需電子帳單或本行帳戶扣繳",
+      "海外限實體店家、當地幣別"
+     ],
+     "quota": "限量 2 萬名",
+     "label": "精選通路加碼 3%（百貨／海外實體）"
+    }
+   ],
+   "notes": [
+    "Curves 消費滿額最高 12.7% 未列入。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "第一銀行",
+   "id": "firstbank-wonderful",
+   "name": "Wonderful星璨卡",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690686302",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565691532762",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565705350045",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565709749406"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "icash Pay／全支付等便利支付 3%",
+   "keywords": [
+    "第一銀行",
+    "icash聯名卡"
+   ],
+   "colors": [
+    "#e91e63",
+    "#880e4f"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {},
+   "rules": [
+    {
+     "start": "2026-07-01",
+     "end": "2026-12-31",
+     "cats": [
+      "icashpay",
+      "pxpay"
+     ],
+     "exceptCats": [
+      "seven",
+      "pxmart"
+     ],
+     "rate": 3,
+     "uncapped": 0,
+     "cap": 300,
+     "capPeriod": "月",
+     "label": "便利支付 3%（月上限 300 元）",
+     "note": "綁定 icash Pay（排除 7-ELEVEN 實體及 APP）、全支付（排除全聯、大全聯）、HGPAY、中油PAY、寶雅pay 等。"
+    },
+    {
+     "start": "2026-07-01",
+     "end": "2026-12-31",
+     "cats": [
+      "autoload"
+     ],
+     "rate": 2,
+     "uncapped": 0,
+     "cap": 50,
+     "capPeriod": "月",
+     "needs": [
+      "當月一般消費滿 NT$2,000"
+     ],
+     "label": "icash 自動加值 2%（月上限 50 元）"
+    }
+   ],
+   "notes": [
+    "7-ELEVEN 門市以 icash Pay 綁卡單筆滿 150 元加贈 10% OPENPOINT（每帳戶每月 100 點、全體每月 5 萬點，近月皆於月中額滿），未列入。",
+    "一般消費紅利 15 元 1 點，點數價值未公告，未換算。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "第一銀行",
+   "id": "firstbank-icash",
+   "name": "icash聯名卡",
+   "basePoints": "一般消費 15 元 1 點",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690689020",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565710318429",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565705469150"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "悠遊付綁卡 3%（每期上限 300 元）",
+   "keywords": [
+    "第一銀行",
+    "悠遊聯名卡"
+   ],
+   "colors": [
+    "#1565c0",
+    "#002f6c"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {},
+   "rules": [
+    {
+     "start": "2026-07-01",
+     "end": "2026-12-31",
+     "cats": [
+      "easywallet"
+     ],
+     "rate": 3,
+     "uncapped": 0,
+     "cap": 300,
+     "capPeriod": "期",
+     "needs": [
+      "需登錄",
+      "需電子帳單或本行帳戶自扣"
+     ],
+     "label": "悠遊付綁卡 3%"
+    }
+   ],
+   "notes": [
+    "JCB 晶緻悠遊聯名卡：每月登錄後自動加值 500 元或其倍數享 10% 現金回饋（每卡每年限登錄 3 次），未列入計算。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "第一銀行",
+   "id": "firstbank-easycard",
+   "name": "悠遊聯名卡",
+   "basePoints": "紅利點數（官網活動頁）",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690707171",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565692899468",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565691116102"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "精選蔬食餐廳 3%、週二里仁卡友日",
+   "keywords": [
+    "第一銀行",
+    "里仁為美福智聯名卡"
+   ],
+   "colors": [
+    "#689f38",
+    "#33691e"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {},
+   "rules": [],
+   "notes": [
+    "精選蔬食餐廳單筆滿 1,000 元 3%（需登錄、每月上限 300 元、2026/7/1～12/31）：本站無蔬食餐廳類別，未列入。",
+    "每週二里仁單筆滿 1,000 元送 30 元（每月上限 150 元）。",
+    "一卡通自動加值 2%（每月上限 50 元，需登錄）。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "僅列名",
+   "bank": "第一銀行",
+   "id": "firstbank-lirein",
+   "name": "里仁為美福智聯名卡",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690709113",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565709849644",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565709799814",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565709845374"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "百貨單筆滿千 3%",
+   "keywords": [
+    "第一銀行",
+    "曼黛瑪璉聯名卡"
+   ],
+   "colors": [
+    "#d81b60",
+    "#880e4f"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {},
+   "rules": [
+    {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "cats": [
+      "department",
+      "skm",
+      "sogo"
+     ],
+     "rate": 3,
+     "uncapped": 0,
+     "cap": 300,
+     "capPeriod": "月",
+     "minTxn": 1000,
+     "needs": [
+      "需登錄"
+     ],
+     "label": "百貨公司 3%（單筆滿 1,000 元）"
+    }
+   ],
+   "notes": [
+    "一般消費紅利 15 元 1 點，點數價值未公告，未換算。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "第一銀行",
+   "id": "firstbank-maidenform",
+   "name": "曼黛瑪璉聯名卡",
+   "basePoints": "一般消費 15 元 1 點",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565691116612",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565710017187"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "當月滿 1 萬 0.7% 無上限",
+   "keywords": [
+    "第一銀行",
+    "媚儷鈦金卡"
+   ],
+   "colors": [
+    "#ad1457",
+    "#560027"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "rate": 0.1,
+     "label": "當月一般消費未滿 1 萬 0.1%",
+     "note": "當月累積一般消費達 1 萬元 0.7%（無上限）；本站以 0.1% 計。"
+    },
+    "overseas": {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "rate": 0.1,
+     "label": "當月一般消費未滿 1 萬 0.1%"
+    }
+   },
+   "rules": [],
+   "notes": [
+    "21 家大型百貨或東森、momo、VIVA 電視購物單筆滿 1 萬元，再加碼 60～100 元（每日 1 次）。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "第一銀行",
+   "id": "firstbank-meili",
+   "name": "媚儷鈦金卡",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690706975",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565691565429",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565691565013"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "當期滿 5,000 元 0.5%",
+   "keywords": [
+    "第一銀行",
+    "i-Fun愛玩樂卡"
+   ],
+   "colors": [
+    "#ff7043",
+    "#bf360c"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "rate": 0.3,
+     "label": "當期一般消費未滿 5,000 元 0.3%",
+     "note": "當期帳單一般消費 5,000 元以上 0.5%；本站以 0.3% 計。"
+    },
+    "overseas": {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "rate": 0.3,
+     "label": "當期一般消費未滿 5,000 元 0.3%"
+    }
+   },
+   "rules": [],
+   "notes": [],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "第一銀行",
+   "id": "firstbank-ifun",
+   "name": "i-Fun愛玩樂卡",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690691075",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565691571701"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "海外外幣 1.5% 無上限",
+   "keywords": [
+    "第一銀行",
+    "白金商旅卡"
+   ],
+   "colors": [
+    "#78909c",
+    "#37474f"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "rate": 0.1,
+     "label": "國內一般消費 0.1% 無上限"
+    },
+    "overseas": {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "rate": 1.5,
+     "label": "海外外幣一般消費 1.5% 無上限"
+    }
+   },
+   "rules": [
+    {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "cats": [
+      "travel",
+      "rail",
+      "airline",
+      "agoda",
+      "booking",
+      "klook",
+      "eztravel"
+     ],
+     "rate": 0.5,
+     "uncapped": 0.5,
+     "label": "國內差旅消費 0.5% 無上限"
+    }
+   ],
+   "notes": [],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "第一銀行",
+   "id": "firstbank-plat-biz",
+   "name": "白金商旅卡",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690711519",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565691749884",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565691751085",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565691752220"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "依當期消費 0.2%～0.8%",
+   "keywords": [
+    "第一銀行",
+    "i-FIRST生活卡"
+   ],
+   "colors": [
+    "#0277bd",
+    "#01579b"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "rate": 0.2,
+     "label": "當期一般消費 0.2% 起",
+     "note": "1～20,000 元 0.2%、20,001～50,000 元 0.5%、50,001 元以上 0.8%（分段計算）；本站以 0.2% 計。"
+    },
+    "overseas": {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "rate": 0.2,
+     "label": "當期一般消費 0.2% 起"
+    }
+   },
+   "rules": [
+    {
+     "start": "2026-01-01",
+     "end": "2026-12-31",
+     "cats": [
+      "utilities",
+      "telecom"
+     ],
+     "rate": 0.2,
+     "uncapped": 0.2,
+     "label": "自動代扣繳水費／電費／中華電信／瓦斯 0.2%",
+     "note": "限信用卡自動代扣繳，不含第三方支付代繳。"
+    }
+   ],
+   "notes": [],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "第一銀行",
+   "id": "firstbank-ifirst",
+   "name": "i-FIRST生活卡",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690690429",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565691604929"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "",
+   "keywords": [
+    "第一銀行",
+    "菁英御璽卡"
+   ],
+   "colors": [
+    "#555",
+    "#222"
+   ],
+   "rewardUnit": "紅利點數",
+   "base": {},
+   "rules": [],
+   "notes": [
+    "紅利點數：一般消費 15 元 1 點（官網未公告點數現金價值，未換算）。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "點數制",
+   "bank": "第一銀行",
+   "id": "firstbank-elite",
+   "name": "菁英御璽卡",
+   "basePoints": "一般消費 15 元 1 點",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690709705",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565692769163"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "",
+   "keywords": [
+    "第一銀行",
+    "由你分期卡"
+   ],
+   "colors": [
+    "#555",
+    "#222"
+   ],
+   "rewardUnit": "紅利點數",
+   "base": {},
+   "rules": [],
+   "notes": [
+    "紅利點數：一般消費 15 元 1 點（官網未公告點數現金價值，未換算）。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "點數制",
+   "bank": "第一銀行",
+   "id": "firstbank-installment",
+   "name": "由你分期卡",
+   "basePoints": "一般消費 15 元 1 點",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690690918",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565691565523"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "",
+   "keywords": [
+    "第一銀行",
+    "尊榮白金卡"
+   ],
+   "colors": [
+    "#555",
+    "#222"
+   ],
+   "rewardUnit": "紅利點數",
+   "base": {},
+   "rules": [],
+   "notes": [
+    "紅利點數：一般消費 15 元 1 點（官網未公告點數現金價值，未換算）。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "點數制",
+   "bank": "第一銀行",
+   "id": "firstbank-prestige-plat",
+   "name": "尊榮白金卡",
+   "basePoints": "一般消費 15 元 1 點",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690707092",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565691547893"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "",
+   "keywords": [
+    "第一銀行",
+    "JCB晶緻卡"
+   ],
+   "colors": [
+    "#555",
+    "#222"
+   ],
+   "rewardUnit": "紅利點數",
+   "base": {},
+   "rules": [],
+   "notes": [
+    "紅利點數：一般消費 15 元 1 點（官網未公告點數現金價值，未換算）。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "點數制",
+   "bank": "第一銀行",
+   "id": "firstbank-jcb",
+   "name": "JCB晶緻卡",
+   "basePoints": "一般消費 15 元 1 點",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565693973713",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565693976631"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "",
+   "keywords": [
+    "第一銀行",
+    "義享天地聯名卡"
+   ],
+   "colors": [
+    "#555",
+    "#222"
+   ],
+   "rewardUnit": "紅利點數",
+   "base": {},
+   "rules": [],
+   "notes": [
+    "官網：指定通路刷卡紅利最高 6 倍、義享時尚廣場指定餐飲最高 20%、精選通路最高 3% 刷卡金（2026/7/1～12/31）；活動頁未以文字列出基本回饋率與通路清單，未列入計算。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "僅列名",
+   "bank": "第一銀行",
+   "id": "firstbank-yixiang",
+   "name": "義享天地聯名卡",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690685988",
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565711896136"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "",
+   "keywords": [
+    "第一銀行",
+    "環貫綠佳利聯名卡"
+   ],
+   "colors": [
+    "#555",
+    "#222"
+   ],
+   "rewardUnit": "紅利點數",
+   "base": {},
+   "rules": [],
+   "notes": [
+    "官網卡片頁只列紅利點數回饋與台亞加油站現省，未載明一般消費回饋率，未列入計算。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "僅列名",
+   "bank": "第一銀行",
+   "id": "firstbank-huanguan",
+   "name": "環貫綠佳利聯名卡",
+   "sourceUrls": [
+    "https://card.firstbank.com.tw/sites/card/zh_TW/1565690711455"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "",
+   "keywords": [
+    "美國運通",
+    "簽帳白金卡"
+   ],
+   "colors": [
+    "#b0bec5",
+    "#546e7a"
+   ],
+   "rewardUnit": "會員酬賓積分",
+   "base": {},
+   "rules": [],
+   "notes": [
+    "「會員酬賓」積分：每消費 NT$30＝1 積分（官網未公告積分現金價值，未換算回饋率）。",
+    "積分可 1:1 兌換五大航空哩程。",
+    "年費 NT$36,800。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "點數制",
+   "bank": "美國運通",
+   "id": "amex-plat",
+   "name": "簽帳白金卡",
+   "basePoints": "每消費 NT$30＝1 積分",
+   "sourceUrls": [
+    "https://www.americanexpress.com/zh-tw/charge-cards/plat/"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "",
+   "keywords": [
+    "美國運通",
+    "耀金卡（簽帳金卡）"
+   ],
+   "colors": [
+    "#c9a227",
+    "#6b5410"
+   ],
+   "rewardUnit": "會員酬賓積分",
+   "base": {},
+   "rules": [],
+   "notes": [
+    "「會員酬賓」積分：每消費 NT$30＝1 積分（官網未公告積分現金價值，未換算回饋率）。",
+    "星巴克、Uber Eats、Expedia、KLOOK 指定消費刷卡金年度回饋最高 NT$4,400（依官網活動），未列入計算。",
+    "年費 NT$8,500。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "點數制",
+   "bank": "美國運通",
+   "id": "amex-gold",
+   "name": "耀金卡（簽帳金卡）",
+   "basePoints": "每消費 NT$30＝1 積分",
+   "sourceUrls": [
+    "https://www.americanexpress.com/zh-tw/charge-cards/gold/"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "",
+   "keywords": [
+    "美國運通",
+    "簽帳卡"
+   ],
+   "colors": [
+    "#2e7d32",
+    "#1b5e20"
+   ],
+   "rewardUnit": "會員酬賓積分",
+   "base": {},
+   "rules": [],
+   "notes": [
+    "「會員酬賓」積分：每消費 NT$30＝1 積分（官網未公告積分現金價值，未換算回饋率）。",
+    "年費 NT$1,800。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "點數制",
+   "bank": "美國運通",
+   "id": "amex-green",
+   "name": "簽帳卡",
+   "basePoints": "每消費 NT$30＝1 積分",
+   "sourceUrls": [
+    "https://www.americanexpress.com/zh-tw/charge-cards/green/"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "",
+   "keywords": [
+    "美國運通",
+    "信用白金卡"
+   ],
+   "colors": [
+    "#90a4ae",
+    "#37474f"
+   ],
+   "rewardUnit": "會員酬賓積分",
+   "base": {},
+   "rules": [],
+   "notes": [
+    "「會員酬賓」積分：每消費 NT$30＝1 積分（官網未公告積分現金價值，未換算回饋率）。",
+    "續卡禮：前 12 個月消費達 30 萬或 50 萬元並繳次年年費，最優 NT$18.75＝1 積分(哩)。",
+    "年費 NT$8,500。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "點數制",
+   "bank": "美國運通",
+   "id": "amex-plat-credit",
+   "name": "信用白金卡",
+   "basePoints": "每消費 NT$30＝1 積分",
+   "sourceUrls": [
+    "https://www.americanexpress.com/zh-tw/credit-cards/grcc-plat/"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "",
+   "keywords": [
+    "美國運通",
+    "晶華珍饌信用白金卡"
+   ],
+   "colors": [
+    "#4e342e",
+    "#1b0000"
+   ],
+   "rewardUnit": "會員酬賓積分",
+   "base": {},
+   "rules": [],
+   "notes": [
+    "「會員酬賓」積分：每消費 NT$30＝1 積分（官網未公告積分現金價值，未換算回饋率）。",
+    "續卡禮：前 12 個月消費達 30 萬或 50 萬元並繳次年年費，最優 NT$18.75＝1 積分(哩)。",
+    "台北晶華酒店 7 家餐廳用餐 5 折起。",
+    "年費 NT$19,800。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "點數制",
+   "bank": "美國運通",
+   "id": "amex-regent",
+   "name": "晶華珍饌信用白金卡",
+   "basePoints": "每消費 NT$30＝1 積分",
+   "sourceUrls": [
+    "https://www.americanexpress.com/zh-tw/credit-cards/regent-plat/"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國內最優 20 元 1 哩、海外最優 15 元 1 哩",
+   "keywords": [
+    "美國運通",
+    "長榮航空簽帳金卡"
+   ],
+   "colors": [
+    "#00704a",
+    "#003d28"
+   ],
+   "rewardUnit": "長榮航空無限萬哩遊哩程",
+   "base": {
+    "domestic": {
+     "perMile": 20,
+     "label": "國內消費每月首 2,000 哩 NT$20＝1 哩",
+     "note": "基本為每滿 NT$25＝1 哩；每月首 2,000 哩國內最優 NT$20＝1 哩（免登錄）。超過後以 NT$25＝1 哩計。"
+    },
+    "overseas": {
+     "perMile": 15,
+     "label": "海外消費每月首 2,000 哩 NT$15＝1 哩",
+     "note": "超過每月首 2,000 哩後以 NT$25＝1 哩計。"
+    }
+   },
+   "rules": [
+    {
+     "cats": [
+      "airline"
+     ],
+     "perMile": 15,
+     "label": "購買長榮航空機票／長榮假期 每月首 2,000 哩 NT$15＝1 哩"
+    }
+   ],
+   "notes": [
+    "年費 NT$2,500。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "美國運通",
+   "id": "amex-eva-gold",
+   "name": "長榮航空簽帳金卡",
+   "type": "miles",
+   "sourceUrls": [
+    "https://www.americanexpress.com/zh-tw/charge-cards/eva-gold/"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "NT$25＝1 哩，海外與長榮機票再加碼 50%",
+   "keywords": [
+    "美國運通",
+    "長榮航空簽帳白金卡"
+   ],
+   "colors": [
+    "#004d40",
+    "#00251a"
+   ],
+   "rewardUnit": "長榮航空無限萬哩遊哩程",
+   "base": {
+    "domestic": {
+     "perMile": 25,
+     "label": "消費每滿 NT$25＝1 哩"
+    },
+    "overseas": {
+     "perMile": 16.7,
+     "label": "海外 NT$25＝1 哩＋加碼 50%（約 NT$16.7＝1 哩）"
+    }
+   },
+   "rules": [
+    {
+     "cats": [
+      "airline"
+     ],
+     "perMile": 16.7,
+     "label": "長榮航空機票／長榮假期 NT$25＝1 哩＋加碼 50%（約 NT$16.7＝1 哩）"
+    }
+   ],
+   "notes": [
+    "年費 NT$36,800。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "美國運通",
+   "id": "amex-eva-plat",
+   "name": "長榮航空簽帳白金卡",
+   "type": "miles",
+   "sourceUrls": [
+    "https://www.americanexpress.com/zh-tw/charge-cards/eva-plat/"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國內 NT$18＝1 點、海外最優 NT$6＝1 點",
+   "keywords": [
+    "台灣樂天",
+    "樂翔卡（無限卡／御璽卡）"
+   ],
+   "colors": [
+    "#8b0000",
+    "#3d0000"
+   ],
+   "rewardUnit": "樂翔積分",
+   "base": {},
+   "rules": [],
+   "notes": [
+    "樂翔積分：國內消費每滿 NT$18 累積 1 點；海外消費無限卡每滿 NT$6、御璽卡每滿 NT$12 累積 1 點（適用期間 2026/7/1～2027/6/30）。",
+    "每戶每月回饋上限：無限卡 60,000 點、御璽卡 5,000 點。",
+    "官網未公告積分固定現金價值，未換算回饋率。",
+    "年費：無限卡 NT$15,000、御璽卡 NT$3,000。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "點數制",
+   "bank": "台灣樂天",
+   "id": "rakuten-lexiang",
+   "name": "樂翔卡（無限卡／御璽卡）",
+   "basePoints": "國內每滿 NT$18＝1 點；海外每滿 NT$6（無限卡）／NT$12（御璽卡）＝1 點",
+   "sourceUrls": [
+    "https://www.card.rakuten.com.tw/corp/ads/11.xhtml"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國內 0.5% 無上限、日韓實體 2% 無上限",
+   "keywords": [
+    "台灣樂天",
+    "樂虎卡（台灣虎航聯名卡）"
+   ],
+   "colors": [
+    "#ffb300",
+    "#1a1a1a"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 0.5,
+     "label": "國內消費 0.5% 刷卡金無上限",
+     "start": "2026-01-07",
+     "end": "2026-12-31"
+    }
+   },
+   "rules": [
+    {
+     "cats": [
+      "japan",
+      "korea"
+     ],
+     "rate": 2,
+     "uncapped": 2,
+     "needs": [
+      "限日本／韓國實體消費"
+     ],
+     "label": "指定海外（日本／韓國）實體 2% 無上限",
+     "start": "2026-01-07",
+     "end": "2026-12-31"
+    }
+   ],
+   "notes": [
+    "國內指定通路再加碼 2.5% tigerpoints（每期帳單最高 500 tigerpoints）：回饋為台灣虎航點數，通路清單未逐一對應，未列入計算。",
+    "日韓以外的海外消費回饋官網活動頁未載明，未列入。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "台灣樂天",
+   "id": "rakuten-tiger",
+   "name": "樂虎卡（台灣虎航聯名卡）",
+   "sourceUrls": [
+    "https://www.card.rakuten.com.tw/corp/ads/16.xhtml"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "樂天市場、桃猿指定店面最高 5%",
+   "keywords": [
+    "台灣樂天",
+    "樂天桃猿卡（鈦金卡／世界卡）"
+   ],
+   "colors": [
+    "#7b1fa2",
+    "#2a0a3a"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {},
+   "rules": [],
+   "notes": [
+    "精選通路（2026/5/1～2027/4/30）：鈦金卡於台灣樂天市場、桃猿指定實體店面 1%（每期上限 NT$500）、Rakuten Kobo／樂天旅遊 1.5%；世界卡上述通路 5%（每期上限 NT$888）。本站無對應類別，未列入計算。",
+    "一般消費基本回饋官網卡片頁未載明。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "僅列名",
+   "bank": "台灣樂天",
+   "id": "rakuten-monkeys",
+   "name": "樂天桃猿卡（鈦金卡／世界卡）",
+   "sourceUrls": [
+    "https://www.card.rakuten.com.tw/corp/ads/09.xhtml"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國內 1%、國外實體 1.5%",
+   "keywords": [
+    "安泰銀行",
+    "VISA御璽卡"
+   ],
+   "colors": [
+    "#1a237e",
+    "#000051"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 1,
+     "label": "國內消費 1%",
+     "end": "2026-12-31",
+     "note": "限指定搭配電子帳單始享現金回饋。"
+    }
+   },
+   "rules": [
+    {
+     "cats": [
+      "@overseas"
+     ],
+     "rate": 1.5,
+     "uncapped": 1.5,
+     "needs": [
+      "限國外實體通路",
+      "需電子帳單"
+     ],
+     "label": "國外實體通路 1.5%",
+     "end": "2026-12-31"
+    }
+   ],
+   "notes": [
+    "國、內外消費回饋適用至 115 年（2026）12 月 31 日。",
+    "官網只列「國內」與「國外實體通路」兩種回饋，國外網路消費回饋未載明，未列入。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "安泰銀行",
+   "id": "entie-signature",
+   "name": "VISA御璽卡",
+   "sourceUrls": [
+    "https://www.entiebank.com.tw/EntieWebMigrateFiles/1120813/1120813.htm"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "綁 Google Pay 0.3%",
+   "keywords": [
+    "安泰銀行",
+    "VISA分期白金卡"
+   ],
+   "colors": [
+    "#607d8b",
+    "#263238"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {},
+   "rules": [
+    {
+     "cats": [
+      "applepay"
+     ],
+     "rate": 0.3,
+     "uncapped": 0.3,
+     "label": "綁定 Google Pay 消費 0.3% 現金回饋",
+     "note": "官網只寫 Google Pay；Apple Pay 不適用。"
+    }
+   ],
+   "notes": [
+    "主打 3、6、12 期分期 0 利率 0 手續費。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "安泰銀行",
+   "id": "entie-inst-plat",
+   "name": "VISA分期白金卡",
+   "sourceUrls": [
+    "https://www.entiebank.com.tw/EntieWebMigrateFiles/1120813/1120813.htm"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "依當期累積 0.25%～1.2%，行動支付／海外最高 2.7%",
+   "keywords": [
+    "安泰銀行",
+    "Mastercard鈦金卡"
+   ],
+   "colors": [
+    "#4a148c",
+    "#12005e"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 0.25,
+     "label": "當期累積 5,000～49,999 元 0.25%",
+     "note": "依當期帳單累積消費：5 萬～9.9 萬 0.35%、10 萬～29.9 萬 0.65%、30 萬～59.9 萬 1%、60 萬以上 1.2%，無上限；本站以最低級距計（當期未滿 5,000 元官網未列回饋）。"
+    },
+    "overseas": {
+     "rate": 0.75,
+     "label": "最低級距 0.25%＋國外加碼 0.5%",
+     "note": "海外最高 1.7%（1.2%＋0.5%）。"
+    }
+   },
+   "rules": [
+    {
+     "cats": [
+      "linepay",
+      "jkopay"
+     ],
+     "rate": 1.75,
+     "uncapped": 1.75,
+     "needs": [
+      "每月需登錄",
+      "需電子帳單"
+     ],
+     "label": "綁街口／LINE Pay 國內消費加碼 1.5%",
+     "note": "國內原回饋最高 1.2%＋加碼 1.5%＝最高 2.7%；本站以最低級距 0.25%＋1.5% 計。",
+     "start": "2026-08-01",
+     "end": "2027-07-31"
+    },
+    {
+     "cats": [
+      "@overseas"
+     ],
+     "rate": 1.75,
+     "uncapped": 1.75,
+     "needs": [
+      "每月需登錄",
+      "需電子帳單"
+     ],
+     "label": "海外一般消費加碼 1%",
+     "note": "海外原回饋最高 1.7%＋加碼 1%＝最高 2.7%；本站以最低級距 0.75%＋1% 計。",
+     "start": "2026-08-01",
+     "end": "2027-07-31"
+    }
+   ],
+   "notes": [
+    "資料取自官網卡片頁圖片（專屬優惠、限時加碼專案）；級距門檻取自同系列悠遊鈦金卡官網級距表。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "安泰銀行",
+   "id": "entie-titanium",
+   "name": "Mastercard鈦金卡",
+   "sourceUrls": [
+    "https://www.entiebank.com.tw/EntieWebMigrateFiles/1150608/1150608a.htm",
+    "https://www.entiebank.com.tw/EntieWebMigrateFiles/1090280/1090280.htm"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "綁 LINE Pay／街口 國內 0.5% 無上限",
+   "keywords": [
+    "安泰銀行",
+    "Mastercard分期卡"
+   ],
+   "colors": [
+    "#e65100",
+    "#ac1900"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {},
+   "rules": [
+    {
+     "cats": [
+      "linepay",
+      "jkopay"
+     ],
+     "rate": 0.5,
+     "uncapped": 0.5,
+     "label": "LINE Pay／街口支付綁卡國內一般消費 0.5% 無上限",
+     "start": "2026-08-01",
+     "end": "2027-07-31"
+    }
+   ],
+   "notes": [
+    "主打 3／6／12 期分期 0 利率；其他消費回饋官網未載明。",
+    "資料取自官網卡片頁圖片。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "安泰銀行",
+   "id": "entie-inst",
+   "name": "Mastercard分期卡",
+   "sourceUrls": [
+    "https://www.entiebank.com.tw/EntieWebMigrateFiles/1150608/1150608b.htm"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國外 2%、國內單筆滿 2,000 元 1%",
+   "keywords": [
+    "土地銀行",
+    "極緻卡（JCB一卡通極緻卡）"
+   ],
+   "colors": [
+    "#263238",
+    "#000a12"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "overseas": {
+     "rate": 2,
+     "label": "國外消費不限金額 2% 無上限"
+    }
+   },
+   "rules": [
+    {
+     "cats": [
+      "@domestic"
+     ],
+     "rate": 1,
+     "uncapped": 1,
+     "minTxn": 2000,
+     "label": "國內每筆滿 NT$2,000 回饋 1% 無上限"
+    }
+   ],
+   "notes": [
+    "國內單筆未滿 2,000 元官網未列回饋。",
+    "持卡人應繳足最低應繳金額以上方享有回饋。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "土地銀行",
+   "id": "land-ultimate",
+   "name": "極緻卡（JCB一卡通極緻卡）",
+   "sourceUrls": [
+    "https://oi.landbank.com.tw/product/28"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國外 1%、國內依單筆 0.3%～1%",
+   "keywords": [
+    "土地銀行",
+    "白金商務卡"
+   ],
+   "colors": [
+    "#78909c",
+    "#37474f"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "overseas": {
+     "rate": 1,
+     "label": "國外消費不限金額 1% 無上限"
+    }
+   },
+   "rules": [
+    {
+     "cats": [
+      "@domestic"
+     ],
+     "rate": 1,
+     "uncapped": 1,
+     "minTxn": 100000,
+     "label": "國內 單筆滿 NT$100,000 1%"
+    },
+    {
+     "cats": [
+      "@domestic"
+     ],
+     "rate": 0.8,
+     "uncapped": 0.8,
+     "minTxn": 30000,
+     "label": "國內 單筆滿 NT$30,000 0.8%"
+    },
+    {
+     "cats": [
+      "@domestic"
+     ],
+     "rate": 0.5,
+     "uncapped": 0.5,
+     "minTxn": 10000,
+     "label": "國內 單筆滿 NT$10,000 0.5%"
+    },
+    {
+     "cats": [
+      "@domestic"
+     ],
+     "rate": 0.3,
+     "uncapped": 0.3,
+     "minTxn": 2500,
+     "label": "國內 單筆滿 NT$2,500 0.3%"
+    }
+   ],
+   "notes": [
+    "國內單筆未滿 2,500 元無回饋。房貸／消貸客戶專用版另有卡片頁。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "土地銀行",
+   "id": "land-plat-biz",
+   "name": "白金商務卡",
+   "sourceUrls": [
+    "https://oi.landbank.com.tw/product/29",
+    "https://oi.landbank.com.tw/product/31",
+    "https://oi.landbank.com.tw/product/30"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國內 1% 無上限、國外 2%",
+   "keywords": [
+    "土地銀行",
+    "JCB一卡通聯名晶緻卡"
+   ],
+   "colors": [
+    "#00838f",
+    "#004d40"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 1,
+     "label": "國內一般消費 1% 無上限",
+     "end": "2027-12-31",
+     "note": "原為單筆 2,500 元起 0.3%～1% 級距；116 年（2027）12/31 前國內一般消費一律 1% 無上限。"
+    },
+    "overseas": {
+     "rate": 2,
+     "label": "國外消費 1%＋加碼 1%＝2% 無上限",
+     "end": "2027-01-31",
+     "note": "2027/1/31 後國外為 1%。"
+    }
+   },
+   "rules": [],
+   "notes": [
+    "持卡人應繳足最低應繳金額以上方享有回饋。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "土地銀行",
+   "id": "land-ipass-jcb",
+   "name": "JCB一卡通聯名晶緻卡",
+   "sourceUrls": [
+    "https://oi.landbank.com.tw/product/37"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國內 1% 無上限、國外 2%",
+   "keywords": [
+    "土地銀行",
+    "羽麟閃耀卡／Do Do運動卡"
+   ],
+   "colors": [
+    "#f9a825",
+    "#c17900"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 1,
+     "label": "國內一般消費 1% 無上限",
+     "end": "2027-12-31",
+     "note": "原為單筆 2,500 元起 0.3%～1% 級距；116 年（2027）12/31 前國內一般消費一律 1% 無上限。"
+    },
+    "overseas": {
+     "rate": 2,
+     "label": "國外消費 1%＋加碼 1%＝2% 無上限",
+     "end": "2027-01-31",
+     "note": "2027/1/31 後國外為 1%。"
+    }
+   },
+   "rules": [],
+   "notes": [
+    "每筆一般消費另提撥 0.2% 推廣運動回饋金（非持卡人回饋）。",
+    "Do Do 運動卡另見 product/62。",
+    "持卡人應繳足最低應繳金額以上方享有回饋。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "土地銀行",
+   "id": "land-yulin-dodo",
+   "name": "羽麟閃耀卡／Do Do運動卡",
+   "sourceUrls": [
+    "https://oi.landbank.com.tw/product/61"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國內 1% 無上限、國外 2%",
+   "keywords": [
+    "土地銀行",
+    "圓山大飯店JCB一卡通聯名卡"
+   ],
+   "colors": [
+    "#b71c1c",
+    "#7f0000"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 1,
+     "label": "國內一般消費 1% 無上限",
+     "end": "2027-12-31",
+     "note": "原為單筆 2,500 元起 0.3%～1% 級距；116 年（2027）12/31 前國內一般消費一律 1% 無上限。"
+    },
+    "overseas": {
+     "rate": 2,
+     "label": "國外消費 1%＋加碼 1%＝2% 無上限",
+     "end": "2027-01-31",
+     "note": "2027/1/31 後國外為 1%。"
+    }
+   },
+   "rules": [],
+   "notes": [
+    "持卡人應繳足最低應繳金額以上方享有回饋。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "土地銀行",
+   "id": "land-grandhotel",
+   "name": "圓山大飯店JCB一卡通聯名卡",
+   "sourceUrls": [
+    "https://oi.landbank.com.tw/product/26"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "依單筆 0.2%～0.4%",
+   "keywords": [
+    "土地銀行",
+    "國際信用卡"
+   ],
+   "colors": [
+    "#5d4037",
+    "#321911"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {},
+   "rules": [
+    {
+     "cats": [
+      "@domestic",
+      "@overseas"
+     ],
+     "rate": 0.4,
+     "uncapped": 0.4,
+     "minTxn": 10000,
+     "label": "一般消費 單筆滿 NT$10,000 0.4%"
+    },
+    {
+     "cats": [
+      "@domestic",
+      "@overseas"
+     ],
+     "rate": 0.3,
+     "uncapped": 0.3,
+     "minTxn": 5000,
+     "label": "一般消費 單筆滿 NT$5,000 0.3%"
+    },
+    {
+     "cats": [
+      "@domestic",
+      "@overseas"
+     ],
+     "rate": 0.2,
+     "uncapped": 0.2,
+     "minTxn": 2500,
+     "label": "一般消費 單筆滿 NT$2,500 0.2%"
+    }
+   ],
+   "notes": [
+    "單筆未滿 2,500 元無回饋。房貸／消貸客戶專用版另有卡片頁。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "土地銀行",
+   "id": "land-intl",
+   "name": "國際信用卡",
+   "sourceUrls": [
+    "https://oi.landbank.com.tw/product/36",
+    "https://oi.landbank.com.tw/product/35",
+    "https://oi.landbank.com.tw/product/34"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "依當月總額 0.2%～0.4%",
+   "keywords": [
+    "土地銀行",
+    "康鉑晶片卡"
+   ],
+   "colors": [
+    "#6d4c41",
+    "#40241a"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 0.2,
+     "label": "當月一般消費 2,500～9,999 元 0.2%",
+     "note": "1 萬～29,999 元 0.3%、3 萬以上 0.4%（依當月總額）；本站以最低級距計。"
+    },
+    "overseas": {
+     "rate": 0.2,
+     "label": "當月一般消費 2,500～9,999 元 0.2%"
+    }
+   },
+   "rules": [],
+   "notes": [],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "土地銀行",
+   "id": "land-combo",
+   "name": "康鉑晶片卡",
+   "sourceUrls": [
+    "https://oi.landbank.com.tw/product/33",
+    "https://oi.landbank.com.tw/product/32"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "當月一般消費 0.4%",
+   "keywords": [
+    "土地銀行",
+    "菁英康鉑晶片卡"
+   ],
+   "colors": [
+    "#4e342e",
+    "#1b0000"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 0.4,
+     "label": "依當月一般消費總金額 0.4%"
+    },
+    "overseas": {
+     "rate": 0.4,
+     "label": "依當月一般消費總金額 0.4%"
+    }
+   },
+   "rules": [],
+   "notes": [],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "土地銀行",
+   "id": "land-elite-combo",
+   "name": "菁英康鉑晶片卡",
+   "sourceUrls": [
+    "https://oi.landbank.com.tw/product/22"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "",
+   "keywords": [
+    "華泰銀行",
+    "VISA金卡"
+   ],
+   "colors": [
+    "#c9a227",
+    "#6b5410"
+   ],
+   "rewardUnit": "紅利點數",
+   "base": {},
+   "rules": [],
+   "notes": [
+    "紅利點數：當期新增消費 20 元 1 點（官網未公告點數現金價值，未換算）。",
+    "官網卡片申辦頁目前只列 VISA 金卡、JCB 晶緻卡；卡優清單的「旗艦卡」在官網查無。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "點數制",
+   "id": "hwatai-visa-gold",
+   "bank": "華泰銀行",
+   "name": "VISA金卡",
+   "basePoints": "當期新增消費 20 元 1 點",
+   "sourceUrls": [
+    "https://www.hwataibank.com.tw/personal/card01-01-01/",
+    "https://www.hwataibank.com.tw/personal/card01-02-01/"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "",
+   "keywords": [
+    "華泰銀行",
+    "JCB晶緻卡"
+   ],
+   "colors": [
+    "#1565c0",
+    "#002f6c"
+   ],
+   "rewardUnit": "紅利點數",
+   "base": {},
+   "rules": [],
+   "notes": [
+    "紅利點數：當期新增消費 20 元 1 點（官網未公告點數現金價值，未換算）。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "點數制",
+   "id": "hwatai-jcb",
+   "bank": "華泰銀行",
+   "name": "JCB晶緻卡",
+   "basePoints": "當期新增消費 20 元 1 點",
+   "sourceUrls": [
+    "https://www.hwataibank.com.tw/personal/card01-01-01/",
+    "https://www.hwataibank.com.tw/personal/card01-02-01/"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國內 1%～1.2%、國外 2.2% 無上限",
+   "keywords": [
+    "臺灣銀行",
+    "一卡通鈦金商旅卡"
+   ],
+   "colors": [
+    "#00897b",
+    "#00251a"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {},
+   "rules": [
+    {
+     "cats": [
+      "@domestic"
+     ],
+     "rate": 1,
+     "uncapped": 1,
+     "minTxn": 501,
+     "label": "國內一般消費 1%（當期第 1～10 萬元）",
+     "note": "當期 10 萬元以上部分 1.2%。單筆 500 元以下不列入回饋。",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    },
+    {
+     "cats": [
+      "@domestic"
+     ],
+     "rate": 1.2,
+     "uncapped": 1.2,
+     "minTxn": 501,
+     "needs": [
+      "本行帳戶自動授扣＋電子帳單"
+     ],
+     "label": "國內 1%＋自動授扣與電子帳單加碼 0.2%",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    },
+    {
+     "cats": [
+      "@overseas"
+     ],
+     "rate": 2.2,
+     "uncapped": 2.2,
+     "minTxn": 501,
+     "label": "海外一律 2.2% 無上限",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    }
+   ],
+   "notes": [],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "臺灣銀行",
+   "id": "bot-ipass-titanium",
+   "name": "一卡通鈦金商旅卡",
+   "sourceUrls": [
+    "https://www.bot.com.tw/tw/personal-banking/credit-card/card-friends-benefits/cash-bonus",
+    "https://ecard.bot.com.tw/Pages/Cards/P10.html"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國內外 0.6%，自動授扣 0.8%",
+   "keywords": [
+    "臺灣銀行",
+    "Combo地球儀白金卡（COMBO蝴蝶卡／地球卡）"
+   ],
+   "colors": [
+    "#1976d2",
+    "#004ba0"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {},
+   "rules": [
+    {
+     "cats": [
+      "@domestic",
+      "@overseas"
+     ],
+     "rate": 0.6,
+     "uncapped": 0.6,
+     "minTxn": 501,
+     "label": "國內／海外基本回饋 0.6%",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    },
+    {
+     "cats": [
+      "@domestic",
+      "@overseas"
+     ],
+     "rate": 0.8,
+     "uncapped": 0.8,
+     "minTxn": 501,
+     "needs": [
+      "本行帳戶自動授扣"
+     ],
+     "label": "0.6%＋本行帳戶自動授扣加碼 0.2%",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    }
+   ],
+   "notes": [
+    "單筆 500 元以下不列入回饋。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "臺灣銀行",
+   "id": "bot-combo",
+   "name": "Combo地球儀白金卡（COMBO蝴蝶卡／地球卡）",
+   "sourceUrls": [
+    "https://www.bot.com.tw/tw/personal-banking/credit-card/card-friends-benefits/cash-bonus",
+    "https://ecard.bot.com.tw/Pages/Cards/P3.html"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國內依當期分段 0.2%～1.2%、海外 1.5%",
+   "keywords": [
+    "臺灣銀行",
+    "鈦金商旅卡"
+   ],
+   "colors": [
+    "#455a64",
+    "#1c313a"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 0.2,
+     "label": "當期 2,000 元起分段回饋（最低 0.2%）",
+     "note": "當期新增一般消費分段計算：第 1～1,999 元不回饋、2,000～4,999 元 0.2%、5,000～9,999 元 0.4%、1 萬～59,999 元 0.6%、6 萬～99,999 元 0.8%、10 萬以上 1%（鈦金商旅卡 10 萬～29.9 萬 1%、30 萬以上 1.2%）；本站以 0.2% 計。",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    },
+    "overseas": {
+     "rate": 1.5,
+     "label": "海外消費一律 1.5%",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    }
+   },
+   "rules": [],
+   "notes": [],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "臺灣銀行",
+   "id": "bot-titanium-biz",
+   "name": "鈦金商旅卡",
+   "sourceUrls": [
+    "https://www.bot.com.tw/tw/personal-banking/credit-card/card-friends-benefits/cash-bonus"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國內依當期分段 0.2%～1%、海外 1.7%",
+   "keywords": [
+    "臺灣銀行",
+    "祝福卡／金鑽商旅白金卡"
+   ],
+   "colors": [
+    "#ad1457",
+    "#78002e"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 0.2,
+     "label": "當期 2,000 元起分段回饋（最低 0.2%）",
+     "note": "當期新增一般消費分段計算：第 1～1,999 元不回饋、2,000～4,999 元 0.2%、5,000～9,999 元 0.4%、1 萬～59,999 元 0.6%、6 萬～99,999 元 0.8%、10 萬以上 1%（鈦金商旅卡 10 萬～29.9 萬 1%、30 萬以上 1.2%）；本站以 0.2% 計。",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    },
+    "overseas": {
+     "rate": 1.7,
+     "label": "海外 1.5%＋金鑽卡／祝福卡加碼 0.2%",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    }
+   },
+   "rules": [],
+   "notes": [
+    "祝福認同卡另提撥消費 0.3% 回饋金予財團法人基督教論壇基金會（非持卡人回饋）。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "臺灣銀行",
+   "id": "bot-blessing",
+   "name": "祝福卡／金鑽商旅白金卡",
+   "sourceUrls": [
+    "https://www.bot.com.tw/tw/personal-banking/credit-card/card-friends-benefits/cash-bonus",
+    "https://ecard.bot.com.tw/Pages/Cards/P4.html",
+    "https://ecard.bot.com.tw/Pages/Cards/P9.html"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國內外依當期分段 0.2%～1%",
+   "keywords": [
+    "臺灣銀行",
+    "白金卡"
+   ],
+   "colors": [
+    "#9e9e9e",
+    "#424242"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 0.2,
+     "label": "當期 2,000 元起分段回饋（最低 0.2%）",
+     "note": "當期新增一般消費分段計算：第 1～1,999 元不回饋、2,000～4,999 元 0.2%、5,000～9,999 元 0.4%、1 萬～59,999 元 0.6%、6 萬～99,999 元 0.8%、10 萬以上 1%（鈦金商旅卡 10 萬～29.9 萬 1%、30 萬以上 1.2%）；本站以 0.2% 計。",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    },
+    "overseas": {
+     "rate": 0.2,
+     "label": "海外併入國內消費分段計算",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    }
+   },
+   "rules": [],
+   "notes": [],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "臺灣銀行",
+   "id": "bot-platinum",
+   "name": "白金卡",
+   "sourceUrls": [
+    "https://www.bot.com.tw/tw/personal-banking/credit-card/card-friends-benefits/cash-bonus",
+    "https://ecard.bot.com.tw/Pages/Cards/P5.html"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "分段回饋再加碼 8.88% 黃金點數",
+   "keywords": [
+    "臺灣銀行",
+    "金采卡（金采白金卡／金采鈦商卡）"
+   ],
+   "colors": [
+    "#ffb300",
+    "#c68400"
+   ],
+   "rewardUnit": "黃金點數（1 點＝NT$1，換購黃金存摺）",
+   "base": {
+    "domestic": {
+     "rate": 0.2,
+     "label": "當期 2,000 元起分段回饋（最低 0.2%）再加碼 8.88%",
+     "note": "當期新增一般消費分段計算：第 1～1,999 元不回饋、2,000～4,999 元 0.2%、5,000～9,999 元 0.4%、1 萬～59,999 元 0.6%、6 萬～99,999 元 0.8%、10 萬以上 1%（鈦金商旅卡 10 萬～29.9 萬 1%、30 萬以上 1.2%）；本站以 0.2% 計。所得點數再加碼 8.88% 為黃金點數（1 點＝NT$1），累積 200 點以上可換購黃金存摺。本站未計 8.88% 加碼。",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    },
+    "overseas": {
+     "rate": 0.2,
+     "label": "海外併入分段計算",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    }
+   },
+   "rules": [],
+   "notes": [],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "臺灣銀行",
+   "id": "bot-goldcolor",
+   "name": "金采卡（金采白金卡／金采鈦商卡）",
+   "sourceUrls": [
+    "https://www.bot.com.tw/tw/personal-banking/credit-card/card-friends-benefits/cash-bonus",
+    "https://ecard.bot.com.tw/Pages/Cards/P5.html"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國內 0.5% 起、海外 1%",
+   "keywords": [
+    "臺灣銀行",
+    "一卡通導盲犬認同卡"
+   ],
+   "colors": [
+    "#6d4c41",
+    "#40241a"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {},
+   "rules": [
+    {
+     "cats": [
+      "@domestic"
+     ],
+     "rate": 0.5,
+     "uncapped": 0.5,
+     "minTxn": 501,
+     "label": "國內基本回饋 0.5%（當期第 1～10 萬元）",
+     "note": "自動授扣＋電子帳單 +0.2%、薪轉戶／房貸戶 +0.2%、築巢優利貸 +0.1%；10 萬元以上部分 1%。",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    },
+    {
+     "cats": [
+      "@overseas"
+     ],
+     "rate": 1,
+     "uncapped": 1,
+     "minTxn": 501,
+     "label": "海外一律 1%",
+     "start": "2026-01-01",
+     "end": "2026-12-31"
+    }
+   ],
+   "notes": [
+    "單筆 500 元以下不列入回饋。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "臺灣銀行",
+   "id": "bot-guidedog",
+   "name": "一卡通導盲犬認同卡",
+   "sourceUrls": [
+    "https://www.bot.com.tw/tw/personal-banking/credit-card/card-friends-benefits/cash-bonus",
+    "https://ecard.bot.com.tw/Pages/Cards/P11.html"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國內 0.5%、國外 1.5%",
+   "keywords": [
+    "合作金庫",
+    "台北市第五信用合作社聯名卡（MasterCard鈦金悠遊卡）"
+   ],
+   "colors": [
+    "#2e7d32",
+    "#1b5e20"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 0.5,
+     "label": "國內一般消費 0.5% 現金回饋"
+    },
+    "overseas": {
+     "rate": 1.5,
+     "label": "國外一般消費 1.5% 現金回饋"
+    }
+   },
+   "rules": [],
+   "notes": [],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "合作金庫",
+   "id": "tcb-coop-tp5",
+   "name": "台北市第五信用合作社聯名卡（MasterCard鈦金悠遊卡）",
+   "sourceUrls": [
+    "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/cooperative11"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "國內外 1%，房貸戶再 +0.2%",
+   "keywords": [
+    "合作金庫",
+    "VISA御璽愛家卡（房貸戶限定）"
+   ],
+   "colors": [
+    "#ef6c00",
+    "#b53d00"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 1,
+     "label": "國內一般消費 1%"
+    },
+    "overseas": {
+     "rate": 1,
+     "label": "國外一般消費 1%"
+    }
+   },
+   "rules": [
+    {
+     "cats": [
+      "@domestic",
+      "@overseas"
+     ],
+     "rate": 1.2,
+     "uncapped": 1.2,
+     "needs": [
+      "本行房貸仍有餘額且繳息正常"
+     ],
+     "label": "房貸戶 1%＋0.2%"
+    },
+    {
+     "cats": [
+      "utilities",
+      "telecom"
+     ],
+     "rate": 0.2,
+     "uncapped": 0,
+     "cap": 300,
+     "capPeriod": "月",
+     "label": "代扣指定公用事業費用 0.2%（每月上限 300 元）"
+    }
+   ],
+   "notes": [
+    "當期新增一般消費達 2,999 元，指定 3C 居家百貨加碼 5%（每月上限 300 元）：通路清單本站無對應類別，未列入。",
+    "限本行房貸戶申辦正卡。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "完整",
+   "bank": "合作金庫",
+   "id": "tcb-house",
+   "name": "VISA御璽愛家卡（房貸戶限定）",
+   "sourceUrls": [
+    "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/house-loan"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "依存款平均餘額 0.1%～0.8%",
+   "keywords": [
+    "合作金庫",
+    "晶片COMBO卡（Combo鈦金卡）"
+   ],
+   "colors": [
+    "#5d4037",
+    "#321911"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {
+    "domestic": {
+     "rate": 0.1,
+     "label": "活期性存款近 3 個月平均餘額 49,999 元以下 0.1%",
+     "note": "5 萬以上 0.3%、20 萬以上 0.5%、200 萬以上 0.8%；每月現金回饋上限 1,000 元。本站以最低級距計。"
+    },
+    "overseas": {
+     "rate": 0.1,
+     "label": "同國內級距"
+    }
+   },
+   "rules": [],
+   "notes": [],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "部分規則",
+   "bank": "合作金庫",
+   "id": "tcb-combo",
+   "name": "晶片COMBO卡（Combo鈦金卡）",
+   "sourceUrls": [
+    "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/combo"
+   ],
+   "perks": []
+  },
+  {
+   "tagline": "漢來美食餐廳 9 折",
+   "keywords": [
+    "合作金庫",
+    "漢來美食聯名卡（一卡通晶緻／鈦金悠遊／世界卡）"
+   ],
+   "colors": [
+    "#8d6e63",
+    "#5f4339"
+   ],
+   "rewardUnit": "現金回饋",
+   "base": {},
+   "rules": [],
+   "notes": [
+    "官網：漢來美食餐廳（含島語）消費享 9 折；另有卡友日、生日禮。活動頁未載明一般消費回饋率，未列入計算。"
+   ],
+   "lastVerified": "2026-12-09",
+   "dataLevel": "僅列名",
+   "bank": "合作金庫",
+   "id": "tcb-hanlai",
+   "name": "漢來美食聯名卡（一卡通晶緻／鈦金悠遊／世界卡）",
+   "sourceUrls": [
+    "https://portal.tcb-bank.com.tw:8443/Campaign/Hanlai2023/index.html"
+   ],
+   "perks": []
   }
  ]
 };
